@@ -4,7 +4,20 @@ Each release of signalbox, newest first. Versions follow `MAJOR.MINOR.PATCH`: fr
 a change that breaks a command, a flag, the configuration file or the lane log's fields takes
 a new major version.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-01
+
+### Added
+
+- Screen turns (`screen-turns`, in the `recommended` preset): one session at a time uses
+  Claude in Chrome or computer use. A call from another session is refused and the session
+  is told which project and folder have the screen and when it frees: at the end of that
+  session's turn, when it ends, or 5 minutes after its last use. Three new hooks carry it,
+  `pre-screen-use`, `stop` and `session-end`: run `signalbox setup` after upgrading to
+  install them (`signalbox doctor` says they are missing until then). With `init
+  --shared-hooks`, every member of the team needs 1.3.0 or later.
+- `uninstall --purge` also removes the screen turn.
+- The docs say how computer use keeps its own lock, and how to run the Playwright MCP server
+  with `--isolated` so that two sessions in one folder do not share a browser profile.
 
 ### Changed
 
