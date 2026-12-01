@@ -4,6 +4,7 @@ Nothing here belongs to one Mac or to one repository.
 
     configuration  ~/Library/Application Support/<tool>/config.toml
     sessions       ~/Library/Application Support/<tool>/sessions/<session id>.json
+    screen turn    ~/Library/Application Support/<tool>/screen-turn.json, and its .lock
     logs           ~/Library/Logs/<tool>/<project>/
     merge worktree ~/Library/Caches/<tool>/<project>/merge.noindex
     in a repository's git common directory: <tool>-lane.lock, <tool>-lane.json;
@@ -66,6 +67,12 @@ def cache_root(environ=None):
 def sessions_dir(environ=None):
     """Where the hooks record where each Claude Code session stands, one file a session."""
     return Path(chosen("sessions_dir", environ) or library("Application Support", TOOL, "sessions"))
+
+
+def screen_turn(environ=None):
+    """Which session acts on the screen: beside the sessions folder, with its lock."""
+    folder = sessions_dir(environ).parent
+    return folder / "screen-turn.json", folder / "screen-turn.lock"
 
 
 def project_logs(project_name, environ=None):

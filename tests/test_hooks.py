@@ -30,8 +30,14 @@ class Install(repos.Scratch):
                     {"hooks": [{"type": "command", "command": "/bin/signalbox hook user-prompt-submit", "timeout": 15}]}
                 ],
                 "PreToolUse": [
-                    {"matcher": "Bash", "hooks": [{"type": "command", "command": "/bin/signalbox hook pre-tool-use", "timeout": 10}]}
+                    {"matcher": "Bash", "hooks": [{"type": "command", "command": "/bin/signalbox hook pre-tool-use", "timeout": 10}]},
+                    {
+                        "matcher": "mcp__claude-in-chrome__.*|mcp__computer-use__.*",
+                        "hooks": [{"type": "command", "command": "/bin/signalbox hook pre-screen-use", "timeout": 10}],
+                    },
                 ],
+                "Stop": [{"hooks": [{"type": "command", "command": "/bin/signalbox hook stop", "timeout": 10}]}],
+                "SessionEnd": [{"hooks": [{"type": "command", "command": "/bin/signalbox hook session-end", "timeout": 5}]}],
             },
         )
         self.assertEqual(hooks.installed(self.settings), list(hooks.EVENTS))
@@ -45,7 +51,10 @@ class Install(repos.Scratch):
         self.assertEqual(hooks.install(self.settings, "signalbox"), [], "nothing new the second time")
         settings = self.read()
         self.assertEqual(settings["model"], "opus")
-        self.assertEqual(settings["hooks"]["Stop"], [{"hooks": [OTHER]}])
+        self.assertEqual(
+            settings["hooks"]["Stop"],
+            [{"hooks": [OTHER]}, {"hooks": [{"type": "command", "command": "signalbox hook stop", "timeout": 10}]}],
+        )
         self.assertEqual(
             settings["hooks"]["SessionStart"],
             [{"hooks": [OTHER]}, {"hooks": [{"type": "command", "command": "signalbox hook session-start", "timeout": 15}]}],

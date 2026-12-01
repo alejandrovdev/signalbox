@@ -20,8 +20,8 @@
 
 A command about a repository runs in a folder of it (any worktree), and says how to link one
 it is not linked. Exit codes: 0 done, 1 refused or something needs attention, 2 the command
-line is wrong. `brief`, `changes` and `hook` exit 0 whatever happens (the guard exits 2 to
-refuse), so a hook never blocks a session by failing. This file only reads the command line
+line is wrong. `brief`, `changes` and `hook` exit 0 whatever happens (the guard and the screen
+turn exit 2 to refuse), so a hook never blocks a session by failing. This file only reads the command line
 and prints: what a command does is in the module it calls.
 """
 
@@ -36,7 +36,7 @@ from pathlib import Path
 from . import __version__, config, doctor, hooks, linked, linking, names, ui
 from . import repository as repositories
 from .atoms import sessions, tools
-from .features import board, brief, groups, guard, lane, metrics, sweep
+from .features import board, brief, groups, guard, lane, metrics, screen, sweep
 from .host import Host
 
 FEATURE_NAMES = {
@@ -48,7 +48,7 @@ FEATURE_NAMES = {
     "metrics": "metrics",
 }
 BOOT = "import sys; sys.path.insert(0, sys.argv.pop(1)); from signalbox.cli import main; sys.exit(main(sys.argv[1:]))"
-HOOK_EVENTS = ("session-start", "user-prompt-submit", "pre-tool-use")
+HOOK_EVENTS = tuple(hooks.EVENTS)
 
 
 def printer(stream):
@@ -278,7 +278,7 @@ def read_hook_input(stdin):
 
 def hook_command(context):
     """What Claude Code's hooks run. Nothing outside a linked project; never a failure: the
-    guard's refusal (exit 2) is the only exit other than 0."""
+    guard's and the screen turn's refusals (exit 2) are the only exits other than 0."""
     try:
         return run_hook(context)
     except Exception:
@@ -293,6 +293,11 @@ def run_hook(context):
     if context.chosen.shared and hooks.installed(names.claude_settings(context.host.environ)):
         return 0  # the person's own hooks run it: once is enough
     sessions.record(context.host, data)  # where the session stands, for the sweep; cheap and silent
+    if event in ("stop", "session-end"):
+        screen.release(context.host, data.get("session_id"))  # reads no configuration: one name, usually
+        return 0
+    if event == "pre-screen-use" and not screen.acts_on_screen(data.get("tool_name")):
+        return 0
     if event == "pre-tool-use":
         command = (data.get("tool_input") or {}).get("command") if isinstance(data.get("tool_input"), dict) else None
         if data.get("tool_name") != "Bash" or not isinstance(command, str):
@@ -303,9 +308,17 @@ def run_hook(context):
     if not os.path.isdir(folder):
         return 0
     configuration = context.configuration()
-    project, _ = linked.project_for(configuration, folder, context.host.git)
+    project, where = linked.project_for(configuration, folder, context.host.git)
     if project is None:
         return 0
+    if event == "pre-screen-use":
+        if not project.has("screen-turns"):
+            return 0
+        holder = screen.claim(context.host, data.get("session_id"), project.name, str(where.top))
+        if holder is None:
+            return 0
+        context.err(screen.refusal(holder, int(context.host.clock())))
+        return 2
     if event == "pre-tool-use":
         if not project.has("merge-guard"):
             return 0

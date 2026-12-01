@@ -202,7 +202,7 @@ A worktree whose branch is not merged is not reported. With nothing to do, it pr
 
 ## The session brief and the hooks
 
-`setup` installs three hooks in your user settings, `~/.claude/settings.json`, each running
+`setup` installs six hooks in your user settings, `~/.claude/settings.json`, each running
 `signalbox hook <event>` through the installed command:
 
 | `signalbox hook` event | Claude Code event | Timeout | What it does |
@@ -210,14 +210,18 @@ A worktree whose branch is not merged is not reported. With nothing to do, it pr
 | `session-start` | `SessionStart` | 15 s | With `session-brief`, prints the brief, which reaches the session. With `sweep`, starts a sweep in the background. |
 | `user-prompt-submit` | `UserPromptSubmit` | 15 s | With `session-brief`, prints what changed in the other worktrees since the previous prompt. |
 | `pre-tool-use` | `PreToolUse`, for `Bash` | 10 s | With `merge-guard`, refuses a direct merge (see [the merge guard](#the-merge-guard)). |
+| `pre-screen-use` | `PreToolUse`, for `mcp__claude-in-chrome__.*` and `mcp__computer-use__.*` | 10 s | With `screen-turns`, gives the screen to one session at a time (see [screen turns](#screen-turns)). |
+| `stop` | `Stop` | 10 s | Frees the screen when the session ending its turn has it. |
+| `session-end` | `SessionEnd` | 5 s | Frees the screen when the session that ends has it. |
 
 Every other setting and hook of the file is kept as it was; `uninstall` takes out only
-these three.
+these six.
 
 **Silent outside a linked repository.** A hook reads Claude Code's JSON on standard input
 and looks at its `cwd`. When that folder is in no linked project, or the project does not
 have the feature, it prints nothing and exits with 0. Whatever fails, it exits with 0: a hook
-never blocks a session by failing. The only other exit is the guard's refusal (2).
+never blocks a session by failing. The only other exits are the refusals of the guard and of
+screen turns (2).
 
 User-level hooks, rather than hooks in the repository, because a repository's untracked
 `.claude/settings.local.json` is missing from every new worktree, and hooks in its tracked
@@ -244,7 +248,7 @@ only and never fetch.
 
 ### Hooks for a team
 
-`signalbox init --shared-hooks` also writes the same three hooks into the repository's
+`signalbox init --shared-hooks` also writes the same six hooks into the repository's
 `.claude/settings.json`, as `signalbox hook <event> --shared`, found through each person's
 `PATH`. Commit that file so the team gets them. Everyone who works in the repository then
 needs signalbox installed and the repository linked; a teammate without signalbox gets a
@@ -280,6 +284,46 @@ cannot run them, so `xargs`, `eval`, a GraphQL mutation, a `gh` alias or an inte
 in a linked repository: a merge from GitHub's website or from your own terminal is not seen.
 The metrics count such merges as `Outside the merge lane`. A hook that refuses (exit 2)
 stops the call in every permission mode.
+
+## Screen turns
+
+Claude in Chrome acts in your own Chrome, and computer use moves your mouse and types on your
+desktop. Two sessions doing that at once click, type and take screenshots over each other.
+With `screen-turns`, the `pre-screen-use` hook gives the screen to one session at a time: the
+first session that calls a Claude in Chrome or computer use tool takes the turn, and a call
+from another session is refused. The session is told:
+
+```text
+The screen is in use by another session: web, in /Volumes/work/web (last use 40 s ago). It frees when that session's turn ends, or 5 min after its last use. Meanwhile do work that needs no browser or computer use, then try again.
+```
+
+The turn frees:
+
+- when the session that has it ends its turn (the `stop` hook) or ends (`session-end`);
+- when that session's `claude` process is gone;
+- 5 minutes after that session's last Claude in Chrome or computer use call, so a session
+  that turned to other work does not keep it.
+
+Each session keeps its own Chrome tab group, so a session that gets the screen back finds its
+tabs where it left them. Only sessions in a linked project with `screen-turns` take the turn
+or are refused: a session elsewhere is not seen. The turn is a small file,
+`~/Library/Application Support/signalbox/screen-turn.json`, changed under a lock beside it. A
+hook that fails lets the call through.
+
+**Computer use keeps its own lock.** Claude Code gives computer use to one session at a time
+and keeps it until that session exits, not when its task ends: another session's computer
+use fails with `Computer use is in use by another Claude session`. Screen turns do not change
+that lock; exit the session that holds it.
+
+**Playwright is not part of the turn.** The Playwright MCP server runs browsers of its own,
+which do not use your mouse or your Chrome. Its browser profile is one per folder, so two
+sessions in the same folder collide and the second fails with `Browser is already in use`.
+Start the server with `--isolated` (or set `PLAYWRIGHT_MCP_ISOLATED=true` for it) and each
+session gets a profile of its own, kept in memory:
+
+```sh
+claude mcp add -s user playwright -- npx @playwright/mcp@latest --isolated
+```
 
 ## Flow metrics
 

@@ -149,7 +149,8 @@ settings points the first six at a scratch folder: see
 | `~/Library/Logs/signalbox/<project>/lane.jsonl` | the lane log, one JSON line per run |
 | `~/Library/Logs/signalbox/<project>/gates/` | the whole output of each failed gate |
 | `~/Library/Caches/signalbox/<project>/merge.noindex` | the merge worktree (unless `merge_worktree` places it) |
-| `~/.claude/settings.json` | the three user-level hooks (`setup`) |
+| `~/Library/Application Support/signalbox/screen-turn.json` | which session has the screen, changed under `screen-turn.lock` beside it (see [screen turns](how-it-works.md#screen-turns)) |
+| `~/.claude/settings.json` | the six user-level hooks (`setup`) |
 | `<repository>/.claude/settings.json` | the shared hooks, only with `init --shared-hooks` |
 
 In each linked repository's git folder (`git rev-parse --git-common-dir`, usually `.git`):

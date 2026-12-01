@@ -149,7 +149,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 | `merge <pr> [<project>#<pr> ...]` | `--dry-run`, `--allow-gate-change` | Merge a pull request through the lane; with `<project>#<pr>`, several pull requests of one group, in the group's order. `--dry-run` merges and runs the gate in the merge worktree, then stops; `--allow-gate-change` runs a pull request that changes the gate's own files. |
 | `metrics` | `--since <YYYY-MM-DD>`, `--until <YYYY-MM-DD>`, `--json`, `--no-github` | Print flow metrics. `--since`: the first local day (default: 14 days ago); `--until`: the local day the window ends at, excluded (default: now). |
 | `doctor` | | Check what signalbox and each project need on this Mac. |
-| `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit` or `pre-tool-use`, with the hook's JSON on standard input. |
+| `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. |
 | `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees and the sessions' records. |
 
 You do not need to type `hook`: Claude Code runs it.
@@ -158,7 +158,7 @@ You do not need to type `hook`: Claude Code runs it.
 | --- | --- |
 | 0 | It did what was asked. `merge --dry-run`: the pull request was checked and nothing was merged. |
 | 1 | It refused, or something needs attention: the folder is in no linked project or the feature is off, the configuration has problems, the base is not on `origin`, a check of `doctor` failed, the lane did not merge, or you quit a screen. |
-| 2 | The command line is wrong, including a screen no flag answered when nothing can be typed. For `hook pre-tool-use`: the merge guard refused the command. |
+| 2 | The command line is wrong, including a screen no flag answered when nothing can be typed. For `hook pre-tool-use`: the merge guard refused the command; for `hook pre-screen-use`: another session has the screen. |
 | 130, 143 | `merge` was stopped (Ctrl-C, or `SIGTERM`). |
 
 `brief`, `changes` and `hook` exit with 0 whatever happens (only the guard's refusal exits

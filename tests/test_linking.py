@@ -65,8 +65,9 @@ class Setup(Linking):
         self.assertEqual(self.printed[-1], "Next: in a repository's folder, run: signalbox init")
 
     def test_the_default_features_are_chosen_with_their_needs(self):
-        # Turn off everything but board and sweep: session-brief, merge-lane (merge-guard goes with it), metrics.
-        keys = repos.Keys(ENTER, DOWN, SPACE, DOWN, SPACE, DOWN, DOWN, DOWN, SPACE, ENTER, "y")
+        # Turn off everything but board and sweep: session-brief, merge-lane (merge-guard goes with it), metrics,
+        # screen-turns.
+        keys = repos.Keys(ENTER, DOWN, SPACE, DOWN, SPACE, DOWN, DOWN, DOWN, SPACE, DOWN, SPACE, ENTER, "y")
         self.assertEqual(self.run_cli("setup", keys=keys), 0)
         self.assertEqual(self.saved().defaults.features, ("board", "sweep"))
 
@@ -619,17 +620,23 @@ class Uninstall(Linking):
         self.link(repo)
         self.write(self.tmp / "logs" / "shop" / "lane.jsonl", "{}\n")
         self.write(Path(self.environ["SIGNALBOX_SESSIONS_DIR"]) / "s1.json", "{}\n")
+        turn = [self.tmp / "screen-turn.json", self.tmp / "screen-turn.lock"]  # beside the sessions' records
+        for path in turn:
+            self.write(path, "")
 
         self.assertEqual(self.run_cli("uninstall"), 0)
         self.assertEqual(json.loads(self.settings.read_text()), {"model": "opus"})
         self.assertTrue(self.file.exists())
         self.assertTrue((self.tmp / "logs").exists())
+        self.assertTrue(all(path.exists() for path in turn))
         self.assertIn("Removed the Claude Code hooks from %s." % self.settings, self.printed)
 
         self.assertEqual(self.run_cli("uninstall", "--purge"), 0)
         self.assertFalse(self.file.exists())
         self.assertFalse((self.tmp / "logs").exists())
         self.assertFalse(Path(self.environ["SIGNALBOX_SESSIONS_DIR"]).exists(), "the sessions' records go too")
+        self.assertFalse(any(path.exists() for path in turn), "and the screen turn")
+        self.assertIn("Removed %s." % turn[0], self.printed)
 
     def test_purge_refuses_while_a_lane_runs(self):
         from signalbox.atoms import lock

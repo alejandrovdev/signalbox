@@ -375,6 +375,12 @@ def uninstall(chosen, context):
         if Path(folder).exists():
             shutil.rmtree(folder, ignore_errors=True)
             out("Removed %s." % folder)
+    turn, turn_lock = names.screen_turn(host.environ)
+    for path in (turn, turn_lock):
+        if path.is_file():
+            path.unlink()
+            if path == turn:
+                out("Removed %s." % path)
     path = Path(context.config_file)
     if path.exists():
         path.unlink()

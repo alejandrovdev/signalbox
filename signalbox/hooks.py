@@ -14,11 +14,16 @@ import re
 import stat
 from pathlib import Path
 
+from .features import screen
+
 # event as `signalbox hook` names it: (Claude Code's event, its matcher, the timeout in seconds)
 EVENTS = {
     "session-start": ("SessionStart", None, 15),
     "user-prompt-submit": ("UserPromptSubmit", None, 15),
     "pre-tool-use": ("PreToolUse", "Bash", 10),
+    "pre-screen-use": ("PreToolUse", screen.MATCHER, 10),
+    "stop": ("Stop", None, 10),
+    "session-end": ("SessionEnd", None, 5),
 }
 OURS = re.compile(r"signalbox'? hook (%s)( --shared)?$" % "|".join(EVENTS))
 
