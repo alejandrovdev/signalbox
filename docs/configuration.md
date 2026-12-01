@@ -118,7 +118,7 @@ its key, one per line, and exits with 1:
 
 Reading the file checks its shape only. Whether a folder exists, the base is on `origin` or
 a tool is installed is what `signalbox doctor` checks: run it after an edit. When you turn on
-`session-brief` or `merge-guard` by hand, check that the hooks are installed (`doctor` says;
+`session-brief`, `merge-guard` or `screen-turns` by hand, check that the hooks are installed (`doctor` says;
 `signalbox setup` installs them).
 
 ## Environment variables
@@ -149,7 +149,8 @@ settings points the first six at a scratch folder: see
 | `~/Library/Logs/signalbox/<project>/lane.jsonl` | the lane log, one JSON line per run |
 | `~/Library/Logs/signalbox/<project>/gates/` | the whole output of each failed gate |
 | `~/Library/Caches/signalbox/<project>/merge.noindex` | the merge worktree (unless `merge_worktree` places it) |
-| `~/.claude/settings.json` | the three user-level hooks (`setup`) |
+| `~/Library/Application Support/signalbox/screen-turn.json` | which session has the screen, changed under `screen-turn.lock` beside it (see [screen turns](how-it-works.md#screen-turns)) |
+| `~/.claude/settings.json` | the six user-level hooks (`setup`) |
 | `<repository>/.claude/settings.json` | the shared hooks, only with `init --shared-hooks` |
 
 In each linked repository's git folder (`git rev-parse --git-common-dir`, usually `.git`):

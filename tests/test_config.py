@@ -90,7 +90,8 @@ class Parse(unittest.TestCase):
         self.assertEqual(config.PRESETS["minimal"], ("board", "sweep"))
         self.assertEqual(config.PRESETS["recommended"], tuple(config.FEATURES))
         self.assertEqual(
-            tuple(config.FEATURES), ("board", "session-brief", "merge-lane", "merge-guard", "sweep", "metrics")
+            tuple(config.FEATURES),
+            ("board", "session-brief", "merge-lane", "merge-guard", "sweep", "metrics", "screen-turns"),
         )
 
     def test_what_each_feature_needs(self):

@@ -51,7 +51,7 @@ class Installable(repos.Scratch):
 
         checks = dict(doctor.named_prerequisites(self.host, self.settings))
 
-        self.assertEqual(checks["claude"].line(), "missing  Claude Code (claude): the session brief and the merge guard need it")
+        self.assertEqual(checks["claude"].line(), "missing  Claude Code (claude): the session brief, the merge guard and screen turns need it")
         self.assertEqual(checks["git"].line(), "missing  git: install it with: brew install git")
 
 

@@ -71,6 +71,10 @@ FEATURES = {
         needs=("board",),
         tools=("git", "gh"),
     ),
+    "screen-turns": Feature(
+        "One session at a time uses Claude in Chrome or computer use; the others are told to wait",
+        tools=("claude",),
+    ),
 }
 
 PRESETS = {

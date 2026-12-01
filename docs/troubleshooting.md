@@ -101,3 +101,17 @@ fetched is not listed at all: fetch first.
   `signalbox brief` in that folder: it prints what the hook would. It prints nothing outside
   a linked project or without the feature.
 
+
+## A session is told the screen is in use
+
+Another session of a linked project with `screen-turns` used Claude in Chrome or computer use
+less than 5 minutes ago and has not ended its turn (see
+[screen turns](how-it-works.md#screen-turns)). The message names its project and folder.
+
+- Let that session finish its turn, or wait 5 minutes from its last use.
+- `cat ~/Library/Application\ Support/signalbox/screen-turn.json` shows which session has the
+  screen; removing the file frees it.
+- `Computer use is in use by another Claude session` comes from Claude Code, not from
+  signalbox: computer use stays with a session until it exits. Exit that session.
+- `Browser is already in use` comes from the Playwright MCP server: two sessions share its
+  profile. Start it with `--isolated`.

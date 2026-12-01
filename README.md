@@ -125,8 +125,9 @@ it tries `gh pr merge`.
 | `merge-guard` | Sessions that try `gh pr merge` are told to use the lane | `merge-lane`, Claude Code |
 | `sweep` | Merged, clean worktrees and merged local branches go away by themselves | git |
 | `metrics` | `signalbox metrics`: lead time, lane waits and failures, merges outside the lane | `board`; `gh` for the pull-request section |
+| `screen-turns` | One session at a time uses Claude in Chrome or computer use; the others are told who has it and when it frees | Claude Code |
 
-The presets are `minimal` (`board`, `sweep`) and `recommended` (all six). A project that
+The presets are `minimal` (`board`, `sweep`) and `recommended` (all seven). A project that
 needs another set lists its features instead of naming a preset (`custom` in the screens is
 simply your own checklist).
 

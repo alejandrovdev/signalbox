@@ -236,7 +236,7 @@ def init(chosen, context):
             out("The repository's hooks were not written: %s" % error)
             return 1
         out("Wrote the hooks in %s: commit it so the team gets them." % shared)
-    needs_claude = project.has("session-brief") or project.has("merge-guard")
+    needs_claude = any(project.has(name) for name in ("session-brief", "merge-guard", "screen-turns"))
     if needs_claude and hooks.installed(names.claude_settings(host.environ)) != list(hooks.EVENTS) and not chosen.shared_hooks:
         out("The Claude Code hooks are not installed: run %s." % names.command("setup"))
     if project.has("board"):
@@ -375,6 +375,12 @@ def uninstall(chosen, context):
         if Path(folder).exists():
             shutil.rmtree(folder, ignore_errors=True)
             out("Removed %s." % folder)
+    turn, turn_lock = names.screen_turn(host.environ)
+    for path in (turn, turn_lock):
+        if path.is_file():
+            path.unlink()
+            if path == turn:
+                out("Removed %s." % path)
     path = Path(context.config_file)
     if path.exists():
         path.unlink()
