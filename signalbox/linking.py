@@ -236,7 +236,7 @@ def init(chosen, context):
             out("The repository's hooks were not written: %s" % error)
             return 1
         out("Wrote the hooks in %s: commit it so the team gets them." % shared)
-    needs_claude = project.has("session-brief") or project.has("merge-guard")
+    needs_claude = any(project.has(name) for name in ("session-brief", "merge-guard", "screen-turns"))
     if needs_claude and hooks.installed(names.claude_settings(host.environ)) != list(hooks.EVENTS) and not chosen.shared_hooks:
         out("The Claude Code hooks are not installed: run %s." % names.command("setup"))
     if project.has("board"):

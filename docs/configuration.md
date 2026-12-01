@@ -118,7 +118,7 @@ its key, one per line, and exits with 1:
 
 Reading the file checks its shape only. Whether a folder exists, the base is on `origin` or
 a tool is installed is what `signalbox doctor` checks: run it after an edit. When you turn on
-`session-brief` or `merge-guard` by hand, check that the hooks are installed (`doctor` says;
+`session-brief`, `merge-guard` or `screen-turns` by hand, check that the hooks are installed (`doctor` says;
 `signalbox setup` installs them).
 
 ## Environment variables

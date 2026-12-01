@@ -3,8 +3,11 @@ computer use; a session that asks while another has it is told who has it and wh
 
 import io
 import json
+import threading
+from unittest import mock
 
 from signalbox import cli, config
+from signalbox.features import screen
 from tests import repos
 
 A = "aaaa1111-0000-4000-8000-000000000000"
@@ -86,6 +89,32 @@ class ScreenTurns(repos.Scratch):
         self.assertEqual((self.printed, self.errors, self.turn()), ([], [], None))
         self.assertEqual(self.use(B), 0)
         self.assertEqual(self.turn()["folder"], str(self.other))
+
+    def test_sessions_that_ask_at_once_get_one_turn(self):
+        asking = ["c%02d00000-0000-4000-8000-000000000000" % n for n in range(24)]
+        start, results = threading.Barrier(len(asking)), {}
+
+        def ask(session):
+            start.wait()
+            results[session] = screen.claim(self.host, session, "shop", str(self.repo))
+
+        threads = [threading.Thread(target=ask, args=(session,)) for session in asking]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        granted = [session for session, holder in results.items() if holder is None]
+        self.assertEqual(len(granted), 1)
+        self.assertEqual(self.turn()["session"], granted[0])
+        self.assertTrue(all(holder["session"] == granted[0] for holder in results.values() if holder is not None))
+
+    def test_the_end_of_a_turn_reads_no_configuration(self):
+        self.use(A)
+        with mock.patch.object(config, "load", side_effect=AssertionError("the configuration was read")) as load:
+            self.assertEqual(self.hook("stop", B), 0)
+            self.assertEqual(self.hook("session-end", A), 0)
+        load.assert_not_called()
+        self.assertIsNone(self.turn())
 
     def test_the_turn_frees_when_the_holders_session_ends(self):
         self.use(A)

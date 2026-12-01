@@ -252,7 +252,10 @@ only and never fetch.
 `.claude/settings.json`, as `signalbox hook <event> --shared`, found through each person's
 `PATH`. Commit that file so the team gets them. Everyone who works in the repository then
 needs signalbox installed and the repository linked; a teammate without signalbox gets a
-failing hook.
+failing hook. Everyone also needs a release that knows each hook in the file: a release
+before 1.3.0 does not know `pre-screen-use`, `stop` and `session-end`, and its refusal of
+an unknown event (exit 2) would stop that teammate's Chrome and computer use calls and keep
+their sessions from ending a turn.
 
 The two sets never run twice: a `--shared` hook does nothing when the person's own
 user-level hooks are installed, so a person who ran `setup` is served by their own hooks

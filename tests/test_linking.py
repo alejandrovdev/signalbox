@@ -441,6 +441,11 @@ class Init(Linking):
         self.assertEqual(self.saved().groups, (config.Group("platform", ("api", "store")),))
         self.assertIn('Renamed "shop" to "store".', self.printed)
 
+    def test_screen_turns_alone_says_the_hooks_are_missing(self):
+        self.assertEqual(self.run_cli("init", "--feature", "screen-turns", "--yes", folder=self.repo), 0)
+        self.assertEqual(self.saved().projects[0].features, ("screen-turns",))
+        self.assertIn("The Claude Code hooks are not installed: run signalbox setup.", self.printed)
+
     def test_a_feature_without_what_it_needs_is_a_usage_error(self):
         self.assertEqual(self.run_cli("init", "--feature", "merge-guard", "--yes", folder=self.repo), 2)
         self.assertIn('"merge-guard" needs "merge-lane"', self.usage)

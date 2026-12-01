@@ -75,7 +75,7 @@ def gh_check(host):
 def claude_check(host):
     found = program(host, "claude")
     if found is None:
-        return Check(MISSING, "Claude Code (claude)", "the session brief and the merge guard need it", BREW["claude"])
+        return Check(MISSING, "Claude Code (claude)", "the session brief, the merge guard and screen turns need it", BREW["claude"])
     return Check(OK, "Claude Code at %s" % found)
 
 

@@ -65,7 +65,7 @@ exits with 1.
   values, and the keys `init` does not ask (`gate_env`, `build_output` and the others) are
   kept. A new name renames the project.
 - After saving it prints `Linked "shop" (<folder>) in <configuration file>.` When the
-  project has `session-brief` or `merge-guard` and the hooks are not installed, it says to
+  project has `session-brief`, `merge-guard` or `screen-turns` and the hooks are not installed, it says to
   run `signalbox setup`.
 
 Flags answer the screens beforehand, so `init` can run without asking anything:
@@ -150,7 +150,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 | `metrics` | `--since <YYYY-MM-DD>`, `--until <YYYY-MM-DD>`, `--json`, `--no-github` | Print flow metrics. `--since`: the first local day (default: 14 days ago); `--until`: the local day the window ends at, excluded (default: now). |
 | `doctor` | | Check what signalbox and each project need on this Mac. |
 | `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. |
-| `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees and the sessions' records. |
+| `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees, the sessions' records and the screen turn. |
 
 You do not need to type `hook`: Claude Code runs it.
 
@@ -161,8 +161,8 @@ You do not need to type `hook`: Claude Code runs it.
 | 2 | The command line is wrong, including a screen no flag answered when nothing can be typed. For `hook pre-tool-use`: the merge guard refused the command; for `hook pre-screen-use`: another session has the screen. |
 | 130, 143 | `merge` was stopped (Ctrl-C, or `SIGTERM`). |
 
-`brief`, `changes` and `hook` exit with 0 whatever happens (only the guard's refusal exits
-with 2): a hook must never block a session by failing. Outside a linked repository, or with
+`brief`, `changes` and `hook` exit with 0 whatever happens (only the refusals of the guard
+and of screen turns exit with 2): a hook must never block a session by failing. Outside a linked repository, or with
 the feature off, they print nothing.
 
 `status --json`, `sweep --json` and `metrics --json` print one JSON object with the same
