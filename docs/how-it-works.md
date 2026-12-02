@@ -260,10 +260,12 @@ only and never fetch.
 `.claude/settings.json`, as `signalbox hook <event> --shared`, found through each person's
 `PATH`. Commit that file so the team gets them. Everyone who works in the repository then
 needs signalbox installed and the repository linked; a teammate without signalbox gets a
-failing hook. Everyone also needs a release that knows each hook in the file: a release
-before 1.3.0 does not know `pre-screen-use`, `stop` and `session-end`, and its refusal of
-an unknown event (exit 2) would stop that teammate's Chrome and computer use calls and keep
-their sessions from ending a turn.
+failing hook. From 1.4.1 on, a hook event a release does not know does nothing and exits
+with 0, so hooks a later release writes into the file do no harm to a teammate on an earlier
+one. A release before 1.4.1 refuses an unknown event with exit 2: before 1.3.0 it does not
+know `pre-screen-use`, `stop` and `session-end`, and that refusal would stop the teammate's
+Chrome and computer use calls and keep their sessions from ending a turn. Have the team on
+1.4.1 or later.
 
 The two sets never run twice: a `--shared` hook does nothing when the person's own
 user-level hooks are installed, so a person who ran `setup` is served by their own hooks
@@ -330,10 +332,13 @@ that lock; exit the session that holds it.
 which do not use your mouse or your Chrome. Its browser profile is one per folder, so two
 sessions in the same folder collide and the second fails with `Browser is already in use`.
 Start the server with `--isolated` (or set `PLAYWRIGHT_MCP_ISOLATED=true` for it) and each
-session gets a profile of its own, kept in memory:
+session gets a profile of its own, kept in memory. The server also saves snapshots and
+screenshots it names itself in a `.playwright-mcp` folder in the session's folder: in a
+worktree, an untracked folder that keeps the sweep from removing it once merged. Point
+`--output-dir` at a folder outside your repositories:
 
 ```sh
-claude mcp add -s user playwright -- npx @playwright/mcp@latest --isolated
+claude mcp add -s user playwright -- npx @playwright/mcp@latest --isolated --output-dir ~/Library/Caches/ms-playwright-mcp/output
 ```
 
 ## Flow metrics

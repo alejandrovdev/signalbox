@@ -1,6 +1,7 @@
 """Tests of the Claude Code hooks: installing and removing the user-level ones, and what
 `signalbox hook <event>` does in and outside a linked project."""
 
+import contextlib
 import io
 import json
 import unittest
@@ -147,6 +148,27 @@ class Hook(repos.Scratch):
         for command in ("gh pr mer''ge 104", "gh pr m\\erge 104", "gh api -X PUT repos/o/r/pulls/104/mer''ge"):
             with self.subTest(command=command):
                 self.assertEqual(self.hook("pre-tool-use", self.bash(command)), 2)
+
+    def test_an_event_this_release_does_not_know_does_nothing_and_exits_0(self):
+        # Hooks a later release writes in a repository's settings reach teammates on this one.
+        self.link()
+        data = {"session_id": "s", "cwd": str(self.repo), "tool_name": "mcp__claude-in-chrome__navigate", "tool_input": {}}
+        for words in (["a-later-event"], ["a-later-event", "--shared"], ["post-tool-use"]):
+            with self.subTest(words=words):
+                self.printed, self.errors = [], []
+                stdin = io.StringIO(json.dumps(data))
+                self.assertEqual(cli.main(["hook", *words], host=self.host, out=self.out, err=self.errors.append, stdin=stdin, folder=self.tmp), 0)
+                self.assertEqual((self.printed, self.errors, self.host.spawned), ([], [], []))
+        self.assertFalse((self.tmp / "sessions").exists(), "nothing is recorded")
+        self.assertFalse((self.tmp / "screen-turn.json").exists())
+
+    def test_the_help_names_the_events_it_knows(self):
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            self.assertEqual(cli.main(["hook", "--help"], host=self.host, out=self.out, err=self.errors.append), 0)
+        text = " ".join(shown.getvalue().split())
+        self.assertIn("one of: %s;" % ", ".join(hooks.EVENTS), text)
+        self.assertIn("any other does nothing and exits with 0", text)
 
     def test_fails_open_on_input_it_cannot_read(self):
         self.link()

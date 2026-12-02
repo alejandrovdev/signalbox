@@ -278,7 +278,11 @@ def read_hook_input(stdin):
 
 def hook_command(context):
     """What Claude Code's hooks run. Nothing outside a linked project; never a failure: the
-    guard's and the screen turn's refusals (exit 2) are the only exits other than 0."""
+    guard's and the screen turn's refusals (exit 2) are the only exits other than 0. An event
+    this release does not know does nothing: a later release may write hooks into a repository's
+    settings that teammates on this one run."""
+    if context.chosen.event not in HOOK_EVENTS:
+        return 0
     try:
         return run_hook(context)
     except Exception:
@@ -396,7 +400,9 @@ def parser():
     measuring.add_argument("--json", action="store_true", help="print one JSON object")
     measuring.add_argument("--no-github", action="store_true", help="leave out the pull requests (no gh)")
     hooking = command("hook", hook_command, "What Claude Code's hooks run (reads the hook's JSON on stdin).")
-    hooking.add_argument("event", choices=HOOK_EVENTS)
+    hooking.add_argument(
+        "event", help="one of: %s; any other does nothing and exits with 0 (a hook a later release wrote)" % ", ".join(HOOK_EVENTS)
+    )
     hooking.add_argument("--shared", action="store_true", help="run from a repository's settings: nothing when the person's hooks run")
 
     def chosen_features(added):

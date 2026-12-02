@@ -115,3 +115,10 @@ less than 5 minutes ago and has not ended its turn (see
   signalbox: computer use stays with a session until it exits. Exit that session.
 - `Browser is already in use` comes from the Playwright MCP server: two sessions share its
   profile. Start it with `--isolated`.
+
+## A merged worktree is kept for a `.playwright-mcp` folder
+
+The Playwright MCP server saves the snapshots and screenshots it names itself in a
+`.playwright-mcp` folder in the session's folder. Untracked, it makes the sweep keep the
+worktree (`uncommitted changes`). Remove the folder, and start the server with `--output-dir`
+pointing outside your repositories (see [screen turns](how-it-works.md#screen-turns)).
