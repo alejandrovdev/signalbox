@@ -8,8 +8,9 @@ Part of [signalbox](../README.md). What the merge lane does step by step, how th
 
 `signalbox merge <pr>` merges one pull request into the base, one run at a time per
 repository, only after the project's gate passed on the result of merging it with the
-current base: the tree GitHub then writes to the base. Your working tree, index and branch
-are never touched: the lane merges in a worktree of its own.
+current base: the tree GitHub then writes to the base. The lane merges in a worktree of its
+own: your working tree, index and branch are never touched, except that after a merge the
+local base branch catches up (step 12).
 
 ```mermaid
 flowchart TD
@@ -33,7 +34,7 @@ flowchart TD
     ghmerge -- "refused: the head moved" --> refused
     ghmerge --> tree{"Does the base hold<br/>the checked tree?"}
     tree -- "no" --> mismatch(["tree_mismatch, exit 1"])
-    tree -- "yes" --> cleanup["Write the lane log line,<br/>then check branch deletion and sweep"]
+    tree -- "yes" --> cleanup["Write the lane log line, bring the local base<br/>up to date, check branch deletion and sweep"]
     cleanup --> merged(["Merged, exit 0"])
 ```
 
@@ -69,7 +70,14 @@ Step by step:
 11. **Tree check.** After the merge, the lane fetches the base again: its tree must be the
     tree the gate checked. Otherwise the run ends as `tree_mismatch`.
 12. **Cleanup.** The run's log line is written first, so an interrupted cleanup is still a
-    merge. Then the lane warns when GitHub keeps merged branches (turn on "Automatically
+    merge. Then the local base branch catches up with the merged base, so a branch or a
+    worktree cut from it later (by you, or by a tool that starts sessions) starts current:
+    the worktree that has it checked out is fast-forwarded when it has no changes to tracked
+    files (`lane: local main moved to <commit> in <folder>.`), and when none has it, the
+    branch alone moves (`lane: local main moved to <commit>.`). A worktree with changes, or a
+    local base with commits `origin` lacks, or a base two worktrees have, stays as it is with a
+    warning, and so does a move that would overwrite a file, untracked or ignored (a `.env`
+    the pull request now adds); the merge stands either way. Then the lane warns when GitHub keeps merged branches (turn on "Automatically
     delete head branches" in the repository's settings) and, with the `sweep` feature,
     sweeps.
 

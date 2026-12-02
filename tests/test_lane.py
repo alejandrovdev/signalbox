@@ -303,10 +303,11 @@ class MergeLane(lanes.Lane):
         self.assertEqual(code, 0)
         self.assertNotIn("warning", stderr)
         shown = stdout.rstrip("\n").split("\n")
-        self.assertRegex(shown[-3], r"^lane: #104 merged: main [0-9a-f]{12} holds the checked tree ")
+        self.assertRegex(shown[-4], r"^lane: #104 merged: main [0-9a-f]{12} holds the checked tree ")
         self.assertEqual(
-            shown[-2:],
+            shown[-3:],
             [
+                "lane: local main moved to %s." % self.origin_rev("main")[:12],
                 "sweep: removed worktree %s (feat/a, merged into origin/main)" % merged,
                 "sweep: deleted branch feat/a (merged into origin/main)",
             ],
@@ -605,6 +606,182 @@ class MergeLaneProcesses(lanes.Lane):
             held.close()
         running.communicate(timeout=120)
         self.assertEqual(running.returncode, 0)
+
+
+
+class LocalBase(lanes.Lane):
+    """After a merge the local base branch catches up with the merged base, so a branch cut
+    from it later starts current. The caller's checkout here is on another branch."""
+
+    def local_main(self):
+        return self.git(self.checkout, "rev-parse", "refs/heads/main").strip()
+
+    def worktree_on_main(self):
+        on_main = self.tmp / "on-main"
+        self.git(self.checkout, "worktree", "add", "--quiet", str(on_main), "main")
+        return on_main
+
+    def test_moves_the_local_base_no_worktree_has_and_leaves_the_caller_alone(self):
+        self.open_pr(104, "feat/a")
+        before = self.caller_state()
+
+        code, stdout, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        merge_commit = self.origin_rev("main")
+        self.assertEqual(self.local_main(), merge_commit)
+        self.assertIn("lane: local main moved to %s." % merge_commit[:12], stdout)
+        self.assertEqual(self.caller_state(), before)
+
+    def test_fast_forwards_a_clean_worktree_that_has_the_base(self):
+        on_main = self.worktree_on_main()
+        self.open_pr(104, "feat/a")
+
+        code, stdout, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        merge_commit = self.origin_rev("main")
+        self.assertEqual(self.git(on_main, "rev-parse", "HEAD").strip(), merge_commit)
+        self.assertTrue((on_main / "feat-a.txt").exists())
+        self.assertEqual(self.git(on_main, "status", "--porcelain"), "")
+        self.assertIn("lane: local main moved to %s in %s." % (merge_commit[:12], on_main), stdout)
+
+    def test_leaves_a_worktree_on_the_base_with_changes_as_it_is(self):
+        on_main = self.worktree_on_main()
+        self.write(on_main / "README.md", "Made-up repository\nediting\n")
+        local = self.local_main()
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.local_main(), local)
+        self.assertEqual((on_main / "README.md").read_text(), "Made-up repository\nediting\n")
+        self.assertIn("lane: warning: local main stays at %s: %s has changes." % (local[:12], on_main), stderr)
+        self.assertEqual(self.records()[-1]["status"], "merged")
+
+    def test_leaves_a_local_base_with_commits_of_its_own_as_it_is(self):
+        tree = self.git(self.checkout, "rev-parse", "main^{tree}").strip()
+        own = self.git(self.checkout, "commit-tree", tree, "-p", "main", "-m", "local only").strip()
+        self.git(self.checkout, "update-ref", "refs/heads/main", own)
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.local_main(), own)
+        self.assertIn("lane: warning: local main stays at %s: it has commits origin/main lacks." % own[:12], stderr)
+
+    def test_a_move_that_fails_is_a_warning_and_the_merge_stands(self):
+        on_main = self.worktree_on_main()
+        self.write(on_main / "feat-a.txt", "untracked, in the way\n")  # the merge brings this file
+        local = self.local_main()
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.local_main(), local)
+        self.assertIn("lane: warning: could not move local main: ", stderr)
+        self.assertEqual(self.records()[-1]["status"], "merged")
+
+    def on_main_clean(self):
+        self.git(self.checkout, "reset", "--hard", "--quiet")
+        self.git(self.checkout, "checkout", "--quiet", "main")
+
+    def test_keeps_an_ignored_file_the_fast_forward_would_overwrite(self):
+        self.on_main_clean()
+        with open(self.checkout / ".git" / "info" / "exclude", "a") as exclude:
+            exclude.write("feat-a.txt\n")
+        self.write(self.checkout / "feat-a.txt", "ignored, local\n")
+        local = self.local_main()
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual((self.checkout / "feat-a.txt").read_text(), "ignored, local\n")
+        self.assertEqual(self.local_main(), local)
+        self.assertIn("lane: warning: could not move local main: ", stderr)
+        self.assertEqual(self.records()[-1]["status"], "merged")
+
+    def test_fast_forwards_the_callers_checkout_on_the_base(self):
+        self.on_main_clean()
+        self.open_pr(104, "feat/a")
+
+        code, stdout, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        merged = self.origin_rev("main")
+        self.assertEqual(self.git(self.checkout, "rev-parse", "HEAD").strip(), merged)
+        self.assertEqual(self.git(self.checkout, "symbolic-ref", "HEAD").strip(), "refs/heads/main")
+        self.assertEqual(self.git(self.checkout, "status", "--porcelain"), "")
+        self.assertIn("lane: local main moved to %s in %s." % (merged[:12], self.checkout), stdout)
+
+    def test_staged_changes_keep_the_base(self):
+        self.on_main_clean()
+        self.write(self.checkout / "new.txt", "staged\n")
+        self.git(self.checkout, "add", "new.txt")
+        local, staged = self.local_main(), self.git(self.checkout, "diff", "--cached")
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.local_main(), local)
+        self.assertEqual(self.git(self.checkout, "diff", "--cached"), staged)
+        self.assertIn("lane: warning: local main stays at %s: %s has changes." % (local[:12], self.checkout), stderr)
+
+    def test_a_base_checked_out_in_two_worktrees_stays(self):
+        on_main = self.worktree_on_main()
+        again = self.tmp / "on-main-again"
+        self.git(self.checkout, "worktree", "add", "--quiet", "--force", str(again), "main")
+        local = self.local_main()
+        self.open_pr(104, "feat/a")
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.local_main(), local)
+        self.assertEqual(self.git(on_main, "status", "--porcelain") + self.git(again, "status", "--porcelain"), "")
+        self.assertIn("lane: warning: local main stays at %s: more than one worktree has it." % local[:12], stderr)
+
+    def test_a_detached_worktree_and_a_refused_run_stay(self):
+        detached = self.tmp / "detached"
+        self.git(self.checkout, "worktree", "add", "--quiet", "--detach", str(detached), "main")
+        old = self.git(detached, "rev-parse", "HEAD").strip()
+        self.open_pr(104, "feat/a")
+        (self.control / "gate-fail").write_text("")
+
+        code, stdout, stderr = self.lane(104)
+
+        self.assertEqual(code, 1)
+        self.assertEqual(self.local_main(), old)
+        self.assertNotIn("local main", stdout + stderr)
+        (self.control / "gate-fail").unlink()
+
+        code, _, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(self.git(detached, "rev-parse", "HEAD").strip(), old)
+        self.assertFalse((detached / "feat-a.txt").exists())
+
+    def test_a_dry_run_and_a_repository_without_a_local_base_move_nothing(self):
+        local = self.local_main()
+        self.open_pr(104, "feat/a")
+
+        code, stdout, _ = self.lane(104, dry_run=True)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(self.local_main(), local)
+        self.assertNotIn("local main", stdout)
+        self.git(self.checkout, "branch", "--quiet", "-D", "main")
+
+        code, stdout, stderr = self.lane(104)
+
+        self.assertEqual(code, 0, stderr)
+        self.assertNotIn("local main", stdout + stderr)
+        self.assertNotIn("refs/heads/main", self.git(self.checkout, "for-each-ref", "refs/heads/"))
 
 
 if __name__ == "__main__":
