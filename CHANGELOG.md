@@ -4,6 +4,17 @@ Each release of signalbox, newest first. Versions follow `MAJOR.MINOR.PATCH`: fr
 a change that breaks a command, a flag, the configuration file or the lane log's fields takes
 a new major version.
 
+## [1.4.1] - 2026-12-02
+
+### Fixed
+
+- `signalbox hook <event>` with an event this release does not know does nothing and exits
+  with 0, instead of refusing it with 2. Hooks a later release writes into a repository's
+  settings (`init --shared-hooks`) no longer block the calls or the turns of a teammate on an
+  earlier release. `signalbox hook --help` names the events it knows.
+- The docs say how to keep the Playwright MCP server's `.playwright-mcp` folder out of your
+  worktrees (`--output-dir`): untracked, it kept merged worktrees from the sweep.
+
 ## [1.4.0] - 2026-12-02
 
 ### Changed
