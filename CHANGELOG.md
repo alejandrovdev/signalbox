@@ -11,7 +11,8 @@ a new major version.
 - After a merge, the lane brings the local base branch up to date, so a branch or a worktree
   cut from it later starts current: the worktree that has it checked out is fast-forwarded
   when it has no changes to tracked files, and when none has it the branch alone moves. A
-  worktree with changes, or a local base with commits `origin` lacks, stays as it is with a
+  worktree with changes, a local base with commits `origin` lacks, a base two worktrees have,
+  or a move that would overwrite a file (untracked or ignored) stays as it is with a
   warning. Until now the local base stayed where it was until someone pulled.
 
 ## [1.3.0] - 2026-12-01

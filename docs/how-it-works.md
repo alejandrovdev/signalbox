@@ -75,8 +75,9 @@ Step by step:
     the worktree that has it checked out is fast-forwarded when it has no changes to tracked
     files (`lane: local main moved to <commit> in <folder>.`), and when none has it, the
     branch alone moves (`lane: local main moved to <commit>.`). A worktree with changes, or a
-    local base with commits `origin` lacks, stays as it is with a warning, and so does a move
-    git refuses (an untracked file in the way); the merge stands either way. Then the lane warns when GitHub keeps merged branches (turn on "Automatically
+    local base with commits `origin` lacks, or a base two worktrees have, stays as it is with a
+    warning, and so does a move that would overwrite a file, untracked or ignored (a `.env`
+    the pull request now adds); the merge stands either way. Then the lane warns when GitHub keeps merged branches (turn on "Automatically
     delete head branches" in the repository's settings) and, with the `sweep` feature,
     sweeps.
 

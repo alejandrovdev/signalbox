@@ -25,8 +25,8 @@ files, and with none the branch alone moves. (10) Say whether GitHub deletes mer
 and sweep.
 
 The caller's working tree, index and branch are never changed, except by (9) when the
-caller has the base checked out with no changes. Each run that got the lock is
-one JSON line in the lane log, best effort: the log never changes the output or the exit.
+caller has the base checked out with no changes to tracked files. Each run that got the lock
+is one JSON line in the lane log, best effort: the log never changes the output or the exit.
 Exit codes: 0 merged (with dry_run: checked, nothing merged), 1 refused, 130 or 143 stopped.
 """
 
@@ -472,7 +472,8 @@ class Run:
         """Bring the local base branch to the merged base, so a branch cut from it later starts
         current: the worktree that has it checked out is fast-forwarded when it has no changes
         to tracked files; with none, the branch alone moves. A local base with commits of its
-        own, or a worktree with changes, stays as it is."""
+        own, a worktree with changes, a base two worktrees have, or a file git would overwrite
+        (an ignored one included) keeps it where it is."""
         merge_commit = self.record["mergeCommit"]
         ref = "refs/heads/" + self.base
         found = self.git("rev-parse", "--verify", "--quiet", ref, accepted=(0, 1))
@@ -482,18 +483,19 @@ class Run:
         if self.git("merge-base", "--is-ancestor", local, merge_commit, accepted=(0, 1)).returncode != 0:
             self.err("lane: warning: local %s stays at %s: it has commits %s lacks." % (self.base, local[:12], self.base_name()))
             return
-        holder = next(
-            (tree for tree in worktrees.listed(self.repository.git, self.top) if tree.branch == self.base and not tree.prunable), None
-        )
-        if holder is None:
+        holders = [tree for tree in worktrees.listed(self.repository.git, self.top) if tree.branch == self.base and not tree.prunable]
+        if len(holders) > 1:
+            self.err("lane: warning: local %s stays at %s: more than one worktree has it." % (self.base, local[:12]))
+            return
+        if not holders:
             self.git("update-ref", ref, merge_commit, local)
             self.out("lane: local %s moved to %s." % (self.base, merge_commit[:12]))
             return
-        git = self.repository.git
+        holder, git = holders[0], self.repository.git
         if git.out(holder.path, *NO_HOOKS, "status", "--porcelain", "--untracked-files=no").strip():
             self.err("lane: warning: local %s stays at %s: %s has changes." % (self.base, local[:12], holder.path))
             return
-        git.run(holder.path, *NO_HOOKS, "merge", "--ff-only", "--quiet", merge_commit)
+        git.run(holder.path, *NO_HOOKS, "merge", "--ff-only", "--no-overwrite-ignore", "--quiet", merge_commit)
         self.out("lane: local %s moved to %s in %s." % (self.base, merge_commit[:12], holder.path))
 
     def base_name(self):
