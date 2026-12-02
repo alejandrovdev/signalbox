@@ -19,10 +19,13 @@ conflict refuses. (4) Run the gate there, in its own process group, which stops 
 lane; its output reaches the caller and, when it fails, is kept whole in the log folder. (5)
 When the base moved meanwhile, start again from (3), 3 attempts in all. (6) Post a commit
 status on the head. (7) `gh pr merge --match-head-commit <head>`, so a push after the check
-is refused. (8) The base's tree must be the checked one. (9) Say whether GitHub deletes
-merged branches, and sweep.
+is refused. (8) The base's tree must be the checked one. (9) The local base branch catches
+up: the worktree that has it checked out is fast-forwarded when it has no changes to tracked
+files, and with none the branch alone moves. (10) Say whether GitHub deletes merged branches,
+and sweep.
 
-The caller's working tree, index and branch are never changed. Each run that got the lock is
+The caller's working tree, index and branch are never changed, except by (9) when the
+caller has the base checked out with no changes. Each run that got the lock is
 one JSON line in the lane log, best effort: the log never changes the output or the exit.
 Exit codes: 0 merged (with dry_run: checked, nothing merged), 1 refused, 130 or 143 stopped.
 """
@@ -40,7 +43,7 @@ from pathlib import Path
 from .. import names
 from .. import repository as repositories
 from ..atoms import git as git_atom
-from ..atoms import lock, logs, patterns
+from ..atoms import lock, logs, patterns, worktrees
 from . import sweep as sweep_feature
 
 MAX_ATTEMPTS = 3
@@ -465,8 +468,43 @@ class Run:
         self.clean_up()
         return 0
 
+    def catch_up(self):
+        """Bring the local base branch to the merged base, so a branch cut from it later starts
+        current: the worktree that has it checked out is fast-forwarded when it has no changes
+        to tracked files; with none, the branch alone moves. A local base with commits of its
+        own, or a worktree with changes, stays as it is."""
+        merge_commit = self.record["mergeCommit"]
+        ref = "refs/heads/" + self.base
+        found = self.git("rev-parse", "--verify", "--quiet", ref, accepted=(0, 1))
+        local = found.stdout.strip()
+        if found.returncode != 0 or not local or local == merge_commit:
+            return
+        if self.git("merge-base", "--is-ancestor", local, merge_commit, accepted=(0, 1)).returncode != 0:
+            self.err("lane: warning: local %s stays at %s: it has commits %s lacks." % (self.base, local[:12], self.base_name()))
+            return
+        holder = next(
+            (tree for tree in worktrees.listed(self.repository.git, self.top) if tree.branch == self.base and not tree.prunable), None
+        )
+        if holder is None:
+            self.git("update-ref", ref, merge_commit, local)
+            self.out("lane: local %s moved to %s." % (self.base, merge_commit[:12]))
+            return
+        git = self.repository.git
+        if git.out(holder.path, *NO_HOOKS, "status", "--porcelain", "--untracked-files=no").strip():
+            self.err("lane: warning: local %s stays at %s: %s has changes." % (self.base, local[:12], holder.path))
+            return
+        git.run(holder.path, *NO_HOOKS, "merge", "--ff-only", "--quiet", merge_commit)
+        self.out("lane: local %s moved to %s in %s." % (self.base, merge_commit[:12], holder.path))
+
+    def base_name(self):
+        return "%s/%s" % (repositories.REMOTE, self.base)
+
     def clean_up(self):
         """After the run is recorded: an interrupted cleanup is still a merge."""
+        try:
+            self.catch_up()
+        except Exception as error:  # the merge stands
+            self.err("lane: warning: could not move local %s: %s" % (self.base, str(error).strip()))
         done = self.gh("api", "repos/{owner}/{repo}")
         try:
             setting = json.loads(done.stdout).get("delete_branch_on_merge") if done.returncode == 0 else None
