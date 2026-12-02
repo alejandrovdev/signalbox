@@ -149,7 +149,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 | `merge <pr> [<project>#<pr> ...]` | `--dry-run`, `--allow-gate-change` | Merge a pull request through the lane; with `<project>#<pr>`, several pull requests of one group, in the group's order. `--dry-run` merges and runs the gate in the merge worktree, then stops; `--allow-gate-change` runs a pull request that changes the gate's own files. |
 | `metrics` | `--since <YYYY-MM-DD>`, `--until <YYYY-MM-DD>`, `--json`, `--no-github` | Print flow metrics. `--since`: the first local day (default: 14 days ago); `--until`: the local day the window ends at, excluded (default: now). |
 | `doctor` | | Check what signalbox and each project need on this Mac. |
-| `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. |
+| `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. Any other event does nothing and exits with 0: hooks a later release writes do not break this one. |
 | `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees, the sessions' records and the screen turn. |
 
 You do not need to type `hook`: Claude Code runs it.
