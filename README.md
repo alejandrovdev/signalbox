@@ -140,7 +140,16 @@ signalbox: The project "blog" does not have the merge-lane feature. Turn it on w
 
 ## How it works
 
-![The merge lane: a pull request is merged with the base, the gate checks the result, and it merges only if its head is still the same](docs/images/merge-lane.png)
+![Several sessions, one repository: three Claude Code sessions, each in its own worktree. The board tells each one what the others change; their pull requests go through the merge lane to main on GitHub, and the merge guard sends gh pr merge to the lane; after the merge, local main catches up and the sweep removes merged worktrees and branches](docs/images/overview.png)
+
+Each session works in its own worktree. The board reads every worktree with git and tells
+each session, at its start and before each prompt, what the others change. A pull request
+reaches the base only through the merge lane, which runs the project's gate on the result of
+merging it with the current base.
+
+![What a session hears: when it starts, the brief; before each prompt, what changed; before a tool call, the merge guard and screen turns; when a turn or the session ends, the screen is freed](docs/images/hooks.png)
+
+![The merge lane: merge with the base in the lane's own worktree, run the gate on the merged result, merge on GitHub only if the head is still the one it checked. A conflict, a failing gate or a moved head refuses the pull request; a base that moved during the gate starts the merge again, 3 attempts at most](docs/images/merge-lane.png)
 
 signalbox keeps no service running: each command, and each Claude Code hook, reads the
 configuration file and git, does its work and ends. The board and the brief never fetch;
