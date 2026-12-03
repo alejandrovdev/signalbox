@@ -4,6 +4,14 @@ Each release of signalbox, newest first. Versions follow `MAJOR.MINOR.PATCH`: fr
 a change that breaks a command, a flag, the configuration file or the lane log's fields takes
 a new major version.
 
+## [1.4.2] - 2026-12-03
+
+### Fixed
+
+- In a repository with no remote whose base branch has no commit yet, `signalbox status`, the
+  brief and `signalbox doctor` ask for the first commit on the base branch, instead of asking
+  to fetch `origin`, which does not exist.
+
 ## [1.4.1] - 2026-12-02
 
 ### Fixed
