@@ -43,6 +43,15 @@ signalbox reads the base as last fetched and never fetches for the board, the br
 sweep or the metrics. Fetch it. When the base is not `main`, set `base` for the project, or
 let git record `origin`'s default branch with `git remote set-head origin --auto`.
 
+## `the base branch main has no commit`
+
+```text
+signalbox: the base branch main has no commit and the repository has no remote; make the first commit on main
+```
+
+A repository with no remote uses its local base branch, which needs a commit. Make the first
+commit on it; the board, the brief and `signalbox doctor` read it from then on.
+
 ## The lane waits: the lock is busy
 
 `lane: another merge is running; #42 waits for its turn.` means another run of the same

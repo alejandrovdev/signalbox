@@ -186,6 +186,17 @@ class Board(repos.Scratch):
         brief.brief(opened, self.host, self.out)
         self.assertTrue(self.text().startswith("This worktree: a, 0 behind main, no conflict with main.\n"), self.text())
 
+    def test_a_repository_without_any_remote_or_commit_asks_for_the_first_commit(self):
+        repo = self.tmp / "repo"
+        repo.mkdir()
+        self.git(repo, "init", "-q", "-b", "main")
+        with self.assertRaises(repository.Refusal) as caught:
+            self.open(repo)
+        self.assertEqual(
+            str(caught.exception),
+            "the base branch main has no commit and the repository has no remote; make the first commit on main",
+        )
+
     def test_a_repository_with_origin_but_no_fetched_base_still_asks_to_fetch_it(self):
         repo = self.tmp / "repo"
         repo.mkdir()

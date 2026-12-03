@@ -57,6 +57,10 @@ def open(project, host, folder):
         tip = worktrees.commit_of(git, where.top, "refs/heads/%s" % base)
         if tip is not None:
             return Repository(project, git, where, base, tip, local=True)
+        raise Refusal(
+            "the base branch %s has no commit and the repository has no remote; make the first commit on %s"
+            % (base, base)
+        )
     if tip is None:
         raise Refusal("no such ref: %s/%s; fetch it with: git fetch %s %s" % (REMOTE, base, REMOTE, base))
     return Repository(project, git, where, base, tip)
