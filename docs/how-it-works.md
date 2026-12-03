@@ -4,7 +4,7 @@ Part of [signalbox](../README.md). What the merge lane does step by step, how th
 
 ## The merge lane
 
-![The merge lane: a pull request is merged with the base, the gate checks the result, and it merges only if its head is still the same](images/merge-lane.png)
+![The merge lane: merge with the base in the lane's own worktree, run the gate on the merged result, merge on GitHub only if the head is still the one it checked. A conflict, a failing gate or a moved head refuses the pull request; a base that moved during the gate starts the merge again, 3 attempts at most](images/merge-lane.png)
 
 `signalbox merge <pr>` merges one pull request into the base, one run at a time per
 repository, only after the project's gate passed on the result of merging it with the
@@ -209,6 +209,8 @@ A worktree whose branch is not merged is not reported. With nothing to do, it pr
 `sweep: nothing to sweep.`
 
 ## The session brief and the hooks
+
+![What a session hears: when it starts, the brief; before each prompt, what changed; before a tool call, the merge guard and screen turns; when a turn or the session ends, the screen is freed](images/hooks.png)
 
 `setup` installs six hooks in your user settings, `~/.claude/settings.json`, each running
 `signalbox hook <event>` through the installed command:
