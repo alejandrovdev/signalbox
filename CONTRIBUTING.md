@@ -84,4 +84,4 @@ flowchart BT
   `fix(merge-lane): ...`, `docs: ...`, written in English, in the imperative, saying what
   changes for the person using signalbox.
 - One pull request per unit of behavior, with its tests and docs.
-- Continuous integration runs the tests on macOS with Python 3.11 and 3.15; both must pass.
+- Continuous integration runs the tests on Linux with Python 3.11 and 3.15; both must pass. A macOS job with Python 3.15 reports without blocking. When the repository variable `RUNNERS` is `off` (the GitHub Actions allowance is nearly used up) the jobs are skipped, and the tests run locally decide the merge.

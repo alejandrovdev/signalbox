@@ -190,6 +190,7 @@ class Background(repos.Scratch):
         project = config.Project("shop", str(folder), ("board", "sweep"))
         config.save(config.Config((project,)), self.environ["SIGNALBOX_CONFIG"])
         environ = dict(self.environ, PYTHONPATH=str(ROOT))
+        self.stub("lsof", "exit 0")  # no process runs in the worktree; not every system installs lsof
         return subprocess.run(
             [sys.executable, "-m", "signalbox", *words], cwd=folder, env=environ, capture_output=True, text=True, timeout=60
         )

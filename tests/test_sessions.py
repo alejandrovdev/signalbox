@@ -4,6 +4,7 @@ runs for, and how the host finds that session's `claude` process."""
 import io
 import json
 import unittest
+from unittest import mock
 
 from signalbox import cli, config
 from signalbox.host import Host
@@ -114,10 +115,18 @@ class SessionProcess(repos.Scratch):
         self.stub("ps", 'echo "$4" >> \'%s\'\ncase "$4" in\n%s  *) echo \'%s\';;\nesac' % (calls, cases, answers[0][1]))
         return lambda: calls.read_text().split() if calls.exists() else []
 
+    def setUp(self):
+        super().setUp()
+        # The walk starts at this process's parent; a fixed one keeps the test from
+        # depending on where it runs (a container's init, for one, is process 1).
+        patch = mock.patch("os.getppid", return_value=50)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_walks_up_to_the_first_claude_ancestor(self):
         asked = self.stub_ps([(None, "  100 sh"), (100, "  200 -zsh"), (200, "    1 /usr/local/bin/claude")])
         self.assertEqual(Host(self.environ).session_process(), 200)
-        self.assertEqual(asked()[1:], ["100", "200"])
+        self.assertEqual(asked(), ["50", "100", "200"])
 
     def test_gives_up_after_six_levels_and_when_ps_fails(self):
         asked = self.stub_ps([(None, "  100 /bin/zsh")])

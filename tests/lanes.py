@@ -302,4 +302,10 @@ def alive(pid):
         return False
     except PermissionError:
         return True
-    return True
+    try:
+        # A stopped process nobody has collected yet (Linux only) is no longer running; a
+        # container without an init leaves them behind.
+        with open("/proc/%d/stat" % pid) as stat:
+            return stat.read().rpartition(")")[2].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
