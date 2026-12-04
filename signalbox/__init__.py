@@ -2,4 +2,4 @@
 merge lane, a merge guard, a sweep of merged worktrees, flow metrics, screen turns and a
 report of the feature documents."""
 
-__version__ = "1.4.2"
+__version__ = "1.5.0"

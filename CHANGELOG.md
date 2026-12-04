@@ -4,6 +4,19 @@ Each release of signalbox, newest first. Versions follow `MAJOR.MINOR.PATCH`: fr
 a change that breaks a command, a flag, the configuration file or the lane log's fields takes
 a new major version.
 
+## [1.5.0] - 2026-12-04
+
+### Added
+
+- Feature documents (`feature-docs`, in the `recommended` preset): `signalbox docs` shows, for
+  each tracked file the project's `feature_docs` match, its size, its largest `##` section,
+  its open and done task-list items and its lines over 2 KB, largest first; `--tasks` lists
+  the open tasks by document, each with its line and cut to 140 characters; both take
+  `--json`. It reads the worktree it runs in, fetches nothing and changes no file.
+- A project key `feature_docs_limit_kb`: with it, `signalbox docs` marks the documents over
+  that size and the session brief names them in one line. Without it the brief stays as it
+  was.
+
 ## [1.4.2] - 2026-12-03
 
 ### Fixed
