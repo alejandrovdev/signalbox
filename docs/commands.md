@@ -148,6 +148,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 | `sweep` | `--dry-run`, `--json`, `--background` | Remove merged, clean worktrees and merged local branches. `--dry-run` says what it would do and changes nothing; `--background` starts it detached, prints nothing and exits 0, passing the other flags on. |
 | `merge <pr> [<project>#<pr> ...]` | `--dry-run`, `--allow-gate-change` | Merge a pull request through the lane; with `<project>#<pr>`, several pull requests of one group, in the group's order. `--dry-run` merges and runs the gate in the merge worktree, then stops; `--allow-gate-change` runs a pull request that changes the gate's own files. |
 | `metrics` | `--since <YYYY-MM-DD>`, `--until <YYYY-MM-DD>`, `--json`, `--no-github` | Print flow metrics. `--since`: the first local day (default: 14 days ago); `--until`: the local day the window ends at, excluded (default: now). |
+| `docs` | `--tasks`, `--json` | Show the feature documents of the worktree it runs in, largest first: each one's size, its largest section, its open and done tasks and its lines over 2 KB. `--tasks` lists the open tasks instead, by document, each with its line and cut to 140 characters. See [feature documents](how-it-works.md#feature-documents). |
 | `doctor` | | Check what signalbox and each project need on this Mac. |
 | `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. Any other event does nothing and exits with 0: hooks a later release writes do not break this one. |
 | `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees, the sessions' records and the screen turn. |
@@ -212,7 +213,7 @@ changes them, with the [changelog](../CHANGELOG.md) saying how to move:
   is wrong;
 - the configuration file: where it is, its keys and what they mean (a minor release may add
   an optional key);
-- the lane log's fields and statuses, the JSON of `status`, `sweep` and `metrics` with
+- the lane log's fields and statuses, the JSON of `status`, `sweep`, `metrics` and `docs` with
   `--json` (a minor release may add a key);
 - the files and folders signalbox writes, and the `SIGNALBOX_*` environment variables, as
   [Configuring signalbox](configuration.md) names them.

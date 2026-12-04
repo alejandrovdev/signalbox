@@ -13,6 +13,8 @@
                                group, each in the group's order, stopping at the first that
                                does not merge
     metrics                    flow metrics
+    docs                       the feature documents: how large each is and its open tasks
+                               (--tasks: the open tasks, by document)
     doctor                     check what each project needs on this Mac
     hook <event>               what Claude Code's hooks run; each also records where its
                                session stands, so the sweep keeps that worktree
@@ -36,7 +38,7 @@ from pathlib import Path
 from . import __version__, config, doctor, hooks, linked, linking, names, ui
 from . import repository as repositories
 from .atoms import sessions, tools
-from .features import board, brief, groups, guard, lane, metrics, screen, sweep
+from .features import board, brief, documents, groups, guard, lane, metrics, screen, sweep
 from .host import Host
 
 FEATURE_NAMES = {
@@ -46,6 +48,7 @@ FEATURE_NAMES = {
     "sweep": "sweep",
     "merge": "merge-lane",
     "metrics": "metrics",
+    "docs": "feature-docs",
 }
 BOOT = "import sys; sys.path.insert(0, sys.argv.pop(1)); from signalbox.cli import main; sys.exit(main(sys.argv[1:]))"
 HOOK_EVENTS = tuple(hooks.EVENTS)
@@ -268,6 +271,13 @@ def metrics_command(context):
     )
 
 
+def docs_command(context):
+    chosen = context.chosen
+    return documents.docs(
+        context.repository(documents.FEATURE), context.host, context.out, as_json=chosen.json, tasks=chosen.tasks
+    )
+
+
 def read_hook_input(stdin):
     try:
         data = json.loads(stdin.read())
@@ -399,6 +409,11 @@ def parser():
     measuring.add_argument("--until", type=metrics.parse_date, metavar="<YYYY-MM-DD>", help="the local day the window ends at, excluded (default: now)")
     measuring.add_argument("--json", action="store_true", help="print one JSON object")
     measuring.add_argument("--no-github", action="store_true", help="leave out the pull requests (no gh)")
+    reading = command(
+        "docs", docs_command, "Show the feature documents: how large each is, its largest section and its open tasks."
+    )
+    reading.add_argument("--tasks", action="store_true", help="list the open tasks instead, by document, each cut to 140 characters")
+    reading.add_argument("--json", action="store_true", help="print one JSON object")
     hooking = command("hook", hook_command, "What Claude Code's hooks run (reads the hook's JSON on stdin).")
     hooking.add_argument(
         "event", help="one of: %s; any other does nothing and exits with 0 (a hook a later release wrote)" % ", ".join(HOOK_EVENTS)
