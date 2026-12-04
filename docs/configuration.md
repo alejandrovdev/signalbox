@@ -42,6 +42,7 @@ gate = "pnpm install --frozen-lockfile && pnpm verify"
 gate_env = { TEST_WORKERS = "4" }
 gate_failed_step = 'FAILED at "(?P<step>[^"]+)"'
 feature_docs = ["docs/features/*.md"]
+feature_docs_limit_kb = 50
 build_output = ["node_modules", "dist", ".turbo", "coverage"]
 merge_method = "squash"
 
@@ -76,7 +77,8 @@ at most 32 characters long.
 | `gate` | text | with `merge-lane` | The command the merge lane runs in the merge worktree; it passes with exit code 0. Not empty. |
 | `gate_env` | table of text | no | Variables added to the gate's environment, for example `{ TEST_WORKERS = "4" }`. Each name is a shell variable name. |
 | `gate_failed_step` | text | no | A regular expression with a group named `step`, read from a failed gate's output. The last match names the step that failed, in the lane's message, the commit status and the log. |
-| `feature_docs` | list of text | no | Patterns of feature documents. Default: none. The board and the brief show, for each branch, the changed files that match (by name, without extension); the metrics count them as documentation. |
+| `feature_docs` | list of text | no | Patterns of feature documents. Default: none. The board and the brief show, for each branch, the changed files that match (by name, without extension); the metrics count them as documentation; with `feature-docs`, `signalbox docs` measures the tracked files that match. |
+| `feature_docs_limit_kb` | whole number | no | The size a feature document should stay under, in kilobytes of 1,000 bytes; 1 or more. Default: none. With `feature-docs`, `signalbox docs` marks the documents over it and the brief names them (see [feature documents](how-it-works.md#feature-documents)). |
 | `build_output` | list of text | no | Ignored paths a new worktree builds again: the sweep removes a merged worktree whose ignored files all match. Default: `.DS_Store`, `__pycache__`, `*.pyc`, `.pytest_cache`, `node_modules`, `dist`, `build`, `coverage`, `.next`, `.turbo`, `.astro`, `*.tsbuildinfo`. Giving the key replaces that list: repeat what you still want. |
 | `merge_method` | text | no | How the lane merges on GitHub: `merge` (the default), `squash` or `rebase`. |
 | `merge_worktree` | text | no | Where the lane merges. Default: `~/Library/Caches/signalbox/<project>/merge.noindex`. |

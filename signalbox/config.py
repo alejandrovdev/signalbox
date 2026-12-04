@@ -13,6 +13,7 @@ One TOML file that `setup` and `init` write and a person may edit by hand:
     gate_env = { TEST_WORKERS = "4" }
     gate_failed_step = 'FAILED at "(?P<step>[^"]+)"'
     feature_docs = ["docs/features/*.md"]
+    feature_docs_limit_kb = 50        # the brief names the documents over it
     build_output = [".turbo", "dist"]
     merge_method = "merge"
     legacy_locks = ["old-lane.lock"]  # another tool's lane lock, taken too
@@ -75,6 +76,10 @@ FEATURES = {
         "One session at a time uses Claude in Chrome or computer use; the others are told to wait",
         tools=("claude",),
     ),
+    "feature-docs": Feature(
+        "signalbox docs: each feature document's size, largest section and open tasks",
+        tools=("git",),
+    ),
 }
 
 PRESETS = {
@@ -114,6 +119,7 @@ PROJECT_KEYS = (
     "gate_env",
     "gate_failed_step",
     "feature_docs",
+    "feature_docs_limit_kb",
     "build_output",
     "merge_method",
     "merge_worktree",
@@ -147,6 +153,7 @@ class Project:
     merge_worktree: Optional[str] = None  # None: the default place
     legacy_locks: tuple = ()  # other tools' lane locks, from the git common directory
     gate_files: tuple = ()  # patterns of files a change to which changes the gate
+    feature_docs_limit_kb: Optional[int] = None  # None: no limit, so the brief names no document
 
     @property
     def directory(self):
@@ -244,6 +251,17 @@ def chosen_features(key, table, problems):
     return ordered(listed) if len(problems) == before else None
 
 
+def kilobytes(key, table, name, problems):
+    """A size in kilobytes, or None when it is absent or wrong."""
+    if name not in table:
+        return None
+    value = table[name]
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        problems.append(("%s.%s" % (key, name), "must be a whole number of kilobytes, 1 or more"))
+        return None
+    return value
+
+
 def text_value(key, table, name, problems, pattern=None, shape="", required=False):
     """A text value of a table, or None when it is absent or wrong."""
     if name not in table:
@@ -325,6 +343,7 @@ def project_from(name, table, problems):
     gate_env = environment(key, table, problems)
     step = failed_step(key, table, problems)
     docs = text_list(key, table, "feature_docs", problems)
+    limit = kilobytes(key, table, "feature_docs_limit_kb", problems)
     output = text_list(key, table, "build_output", problems)
     method = table.get("merge_method", MERGE_METHODS[0])
     if method not in MERGE_METHODS:
@@ -354,6 +373,7 @@ def project_from(name, table, problems):
         worktree,
         legacy or (),
         gate_files or (),
+        limit,
     )
 
 
@@ -475,6 +495,8 @@ def project_lines(project):
         lines.append("gate_failed_step = %s" % quoted(project.gate_failed_step))
     if project.feature_docs:
         lines.append("feature_docs = %s" % listed(project.feature_docs))
+    if project.feature_docs_limit_kb is not None:
+        lines.append("feature_docs_limit_kb = %d" % project.feature_docs_limit_kb)
     if project.build_output != BUILD_OUTPUT:
         lines.append("build_output = %s" % listed(project.build_output))
     if project.merge_method != MERGE_METHODS[0]:

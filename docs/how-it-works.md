@@ -1,6 +1,6 @@
 # How signalbox works
 
-Part of [signalbox](../README.md). What the merge lane does step by step, how the sweep decides, what the hooks tell a session, what the merge guard refuses, how to read the flow metrics, and what a group of repositories that depend on each other adds.
+Part of [signalbox](../README.md). What the merge lane does step by step, how the sweep decides, what the hooks tell a session, what the merge guard refuses, what `signalbox docs` measures in the feature documents, how to read the flow metrics, and what a group of repositories that depend on each other adds.
 
 ## The merge lane
 
@@ -248,7 +248,13 @@ Merge with signalbox merge <number>. While you work run the focused checks; the 
 ```
 
 The worktrees that share files with this one come first, with at most five shared files
-each. The last line appears only with `merge-lane`.
+each. The last line appears only with `merge-lane`. With `feature-docs` and a
+`feature_docs_limit_kb`, one more line follows it while a feature document is over that limit,
+naming at most three, largest first:
+
+```text
+Feature documents over 50 KB, to read in parts: checkout (212 KB), search (96 KB). signalbox docs lists them.
+```
 
 **Before each prompt** (`signalbox changes` prints it), the session hears only what is new
 since the previous prompt in this worktree: that its branch now conflicts with the base, or
@@ -342,6 +348,54 @@ worktree, an untracked folder that keeps the sweep from removing it once merged.
 ```sh
 claude mcp add -s user playwright -- npx @playwright/mcp@latest --isolated --output-dir ~/Library/Caches/ms-playwright-mcp/output
 ```
+
+## Feature documents
+
+A feature document that every session appends to keeps growing, and nobody sees it happen: a
+search in it returns whole lines of several kilobytes, a pending item sits under pages of
+finished ones, and two branches meet in the same section. `signalbox docs` measures the tracked
+files that the project's `feature_docs` match, as they are in the worktree it runs in, so a
+document you shortened shows before it merges:
+
+```text
+# Feature documents of shop
+
+3 documents, 322 KB, 9 open tasks. 2 over the limit of 50 KB.
+
+| Document | KB | Over the limit | Largest section | Open tasks | Done tasks | Lines over 2 KB |
+| --- | --- | --- | --- | --- | --- | --- |
+| docs/features/checkout.md | 212 | yes | Log (82%) | 6 | 41 | 17 |
+| docs/features/search.md | 96 | yes | Log (71%) | 2 | 25 | 3 |
+| docs/features/coupons.md | 14 | no | Tasks (48%) | 1 | 8 | 0 |
+```
+
+- **KB** is the file's size in kilobytes of 1,000 bytes, and **Over the limit** compares it
+  with the project's `feature_docs_limit_kb`; without that key the column and the brief's line
+  are left out.
+- **Largest section** is the `##` section that holds most of the file, and its share: where
+  to cut first.
+- **Open tasks** and **Done tasks** count Markdown task-list items (`- [ ]` and `- [x]`, also
+  with `*`, `+` or a number). Fenced code is skipped. Tasks kept another way, such as rows of
+  a table, are not counted.
+- **Lines over 2 KB** are the lines a search prints whole.
+
+`signalbox docs --tasks` lists the open tasks by document, each with its line number and its
+first 140 characters, so finding what is pending does not take a search that prints every
+line whole:
+
+```text
+# Open tasks of shop
+
+9 open tasks in 3 documents.
+
+## docs/features/checkout.md
+
+- line 31: T12 (S4) Pay with a saved card: the form asks for the security code again when…
+```
+
+Both take `--json`. They read git's list of tracked files and the files themselves: nothing is
+fetched and no document is changed. What to do with a document over the limit is yours to
+decide: signalbox only says which ones are.
 
 ## Flow metrics
 

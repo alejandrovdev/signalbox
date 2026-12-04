@@ -24,6 +24,7 @@ worktree, collide in ways none of them can see from where it stands:
 | Merged worktrees and branches pile up, and nobody knows which are safe to remove. | The sweep removes clean worktrees whose branch was merged, and merged branches, sparing whatever is still in use. |
 | A change spans an API and the apps that call it, and each repository is merged on its own. | A group shows the other repositories in each brief and merges their pull requests in dependency order. |
 | Nobody can tell whether working in parallel pays. | Flow metrics: merges, stale merges, lane waits and failures, merges outside the lane. |
+| A feature document grows with every session, until a search in it returns pages. | `signalbox docs` shows each document's size, where its weight is and its open tasks; the brief names the documents over the limit you set. |
 
 It installs once with Homebrew, is set up once from a terminal interface, and links any
 number of repositories, each with only the features it needs.
@@ -126,8 +127,9 @@ it tries `gh pr merge`.
 | `sweep` | Merged, clean worktrees and merged local branches go away by themselves | git |
 | `metrics` | `signalbox metrics`: lead time, lane waits and failures, merges outside the lane | `board`; `gh` for the pull-request section |
 | `screen-turns` | One session at a time uses Claude in Chrome or computer use; the others are told who has it and when it frees | Claude Code |
+| `feature-docs` | `signalbox docs`: each feature document's size, largest section and open tasks; with a limit, the brief names the documents over it | git, `feature_docs` in the project |
 
-The presets are `minimal` (`board`, `sweep`) and `recommended` (all seven). A project that
+The presets are `minimal` (`board`, `sweep`) and `recommended` (all eight). A project that
 needs another set lists its features instead of naming a preset (`custom` in the screens is
 simply your own checklist).
 

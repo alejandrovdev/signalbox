@@ -2,7 +2,8 @@
 
     brief(repository, host, out, configuration)
                                      at session start: this worktree's line, the other
-                                     worktrees that change files, how to merge and, when the
+                                     worktrees that change files, how to merge, the feature
+                                     documents over the project's limit and, when the
                                      project is in a group, the worktrees of the group's other
                                      repositories that change files; at most 2,000
                                      characters, the group's lines cut first
@@ -21,6 +22,7 @@ from .. import names
 from .. import repository as repositories
 from ..atoms import worktrees
 from .board import feature_documents
+from .documents import brief_line as documents_line
 
 BRIEF_LIMIT = 2000
 BRIEF_FILES = 5
@@ -114,7 +116,7 @@ def brief(repository, host, out, configuration=None):
         if shares:
             parts.append("shares: %s" % named(shares, BRIEF_FILES))
         entries.append("; ".join(parts))
-    footer = [line for line in (merge_line(project),) if line]
+    footer = [line for line in (merge_line(project), documents_line(repository)) if line]
     group, theirs = group_entries(project, configuration, host)
 
     def compose(shown, shown_theirs):

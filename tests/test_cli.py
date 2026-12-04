@@ -79,6 +79,24 @@ class CommandLine(repos.Scratch):
             self.errors, ['signalbox: The project "shop" does not have the merge-lane feature. Turn it on with: signalbox init %s' % repo]
         )
 
+    def test_docs_in_a_linked_project_and_in_one_that_names_no_feature_documents(self):
+        repo = self.base_repo()
+        self.write(repo / "docs/features/search.md", "# Search\n\n- [ ] T1 The box.\n")
+        self.commit_all(repo, "a feature document")
+        self.link(repo, feature_docs=("docs/features/*.md",))
+
+        self.assertEqual(self.run_cli("docs", folder=repo), 0)
+        self.assertIn("| docs/features/search.md | 0.0 |  | 1 | 0 | 0 |", self.text())
+        self.assertEqual(self.run_cli("docs", "--tasks", "--json", folder=repo), 0)
+        self.assertEqual(json.loads(self.text())["openTasks"], [{"file": "docs/features/search.md", "line": 3, "text": "T1 The box.", "characters": 11}])
+
+        self.link(repo)
+        self.assertEqual(self.run_cli("docs", folder=repo), 1)
+        self.assertIn('signalbox: The project "shop" names no feature documents.', self.errors[0])
+        self.link(repo, features=("board",))
+        self.assertEqual(self.run_cli("docs", folder=repo), 1)
+        self.assertIn('does not have the feature-docs feature', self.errors[0])
+
     def test_status_in_any_worktree_of_a_linked_project(self):
         repo = self.base_repo()
         worktree = self.add_worktree(repo, "wt-a", "a")

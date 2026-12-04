@@ -66,8 +66,8 @@ class Setup(Linking):
 
     def test_the_default_features_are_chosen_with_their_needs(self):
         # Turn off everything but board and sweep: session-brief, merge-lane (merge-guard goes with it), metrics,
-        # screen-turns.
-        keys = repos.Keys(ENTER, DOWN, SPACE, DOWN, SPACE, DOWN, DOWN, DOWN, SPACE, DOWN, SPACE, ENTER, "y")
+        # screen-turns, feature-docs.
+        keys = repos.Keys(ENTER, DOWN, SPACE, DOWN, SPACE, DOWN, DOWN, DOWN, SPACE, DOWN, SPACE, DOWN, SPACE, ENTER, "y")
         self.assertEqual(self.run_cli("setup", keys=keys), 0)
         self.assertEqual(self.saved().defaults.features, ("board", "sweep"))
 

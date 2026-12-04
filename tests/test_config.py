@@ -27,6 +27,7 @@ gate = "pnpm verify"
 gate_env = { TEST_WORKERS = "4", CI = "1" }
 gate_failed_step = 'FAILED at "(?P<step>[^"]+)"'
 feature_docs = ["docs/features/*.md"]
+feature_docs_limit_kb = 50
 build_output = [".turbo", "dist"]
 merge_method = "squash"
 merge_worktree = "~/scratch/shop-merge"
@@ -57,6 +58,7 @@ class Parse(unittest.TestCase):
         self.assertIsNone(shop.base, "the base branch is read from the repository when not given")
         self.assertEqual(shop.merge_method, "merge")
         self.assertEqual(shop.feature_docs, ())
+        self.assertIsNone(shop.feature_docs_limit_kb, "no limit unless the project names one")
         self.assertEqual(shop.build_output, config.BUILD_OUTPUT, "the default build output")
         self.assertEqual(shop.gate_environment, {})
         self.assertIsNone(shop.merge_worktree)
@@ -70,6 +72,7 @@ class Parse(unittest.TestCase):
         self.assertEqual(shop.gate_environment, {"TEST_WORKERS": "4", "CI": "1"})
         self.assertEqual(shop.gate_failed_step, 'FAILED at "(?P<step>[^"]+)"')
         self.assertEqual(shop.feature_docs, ("docs/features/*.md",))
+        self.assertEqual(shop.feature_docs_limit_kb, 50)
         self.assertEqual(shop.build_output, (".turbo", "dist"))
         self.assertEqual(shop.merge_method, "squash")
         self.assertEqual(shop.merge_worktree, "~/scratch/shop-merge")
@@ -91,7 +94,7 @@ class Parse(unittest.TestCase):
         self.assertEqual(config.PRESETS["recommended"], tuple(config.FEATURES))
         self.assertEqual(
             tuple(config.FEATURES),
-            ("board", "session-brief", "merge-lane", "merge-guard", "sweep", "metrics", "screen-turns"),
+            ("board", "session-brief", "merge-lane", "merge-guard", "sweep", "metrics", "screen-turns", "feature-docs"),
         )
 
     def test_what_each_feature_needs(self):
@@ -161,6 +164,12 @@ colour = "blue"
         self.assertIn(("projects.shop.build_output", "must be a list of text"), found)
         self.assertIn(("projects.shop.merge_method", 'unknown method "octopus"; one of: merge, squash, rebase'), found)
         self.assertIn(("projects.shop.colour", "unknown key"), found)
+
+    def test_a_feature_document_limit_that_is_not_a_whole_number_of_kilobytes(self):
+        for value in ("0", "-5", '"50"', "true", "1.5"):
+            with self.subTest(value=value):
+                found = problems('[projects.shop]\npath = "/s"\nfeatures = ["board"]\nfeature_docs_limit_kb = %s\n' % value)
+                self.assertEqual(found, [("projects.shop.feature_docs_limit_kb", "must be a whole number of kilobytes, 1 or more")])
 
     def test_a_regular_expression_that_does_not_compile(self):
         found = problems('[projects.shop]\npath = "/s"\nfeatures = ["board"]\ngate_failed_step = "(?P<step>"\n')
