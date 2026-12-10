@@ -47,7 +47,8 @@ jobs:
           signalbox --version
           signalbox setup --yes < /dev/null
           test -f ~/.config/signalbox/config.toml
-          grep -q "$HOME/.local/bin/signalbox hook session-start" ~/.claude/settings.json
+          # The hooks name the installed command by its full path (pipx's bin folder).
+          grep -q "$(command -v signalbox) hook session-start" ~/.claude/settings.json
           work=$(mktemp -d)
           git init -q -b main "$work/shop"
           git -C "$work/shop" -c user.name=ci -c user.email=ci@example.com commit -q --allow-empty -m first
