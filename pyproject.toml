@@ -1,0 +1,35 @@
+# What pipx (or any installer of Python packages) reads to install the `signalbox` command.
+# The Homebrew formula does not use it.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signalbox"
+dynamic = ["version"]
+description = "Lanes for parallel Claude Code sessions in git worktrees"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Environment :: Console :: Curses",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.urls]
+Homepage = "https://github.com/alejandrovdev/signalbox"
+Changelog = "https://github.com/alejandrovdev/signalbox/blob/main/CHANGELOG.md"
+
+[project.scripts]
+signalbox = "signalbox.cli:console"
+
+[tool.setuptools]
+packages = ["signalbox", "signalbox.atoms", "signalbox.features", "signalbox.ui"]
+
+[tool.setuptools.dynamic]
+version = { attr = "signalbox.__version__" }

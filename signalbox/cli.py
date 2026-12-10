@@ -466,6 +466,11 @@ def parser():
     return top
 
 
+def console():
+    """What the installed `signalbox` command runs: the command line with its arguments."""
+    return main(sys.argv[1:])
+
+
 def main(arguments, host=None, out=None, err=None, stdin=None, folder=None, asker=None):
     """Run one command; its exit code. `host` stands in for the machine, `out` and `err` for
     the two outputs, `folder` for the current directory."""
