@@ -60,7 +60,7 @@ repository holds the lock; this one starts when it ends. `signalbox status` show
 ends, so a busy lock always means a live process. To see which:
 
 ```sh
-lsof "$(git rev-parse --git-common-dir)/signalbox-lane.lock"
+lsof "$(git rev-parse --git-common-dir)/signalbox-lane.lock"   # on Linux: sudo apt install lsof
 ```
 
 A gate that a killed lane left running is stopped by the next run, which says
@@ -136,7 +136,8 @@ pointing outside your repositories (see [screen turns](how-it-works.md#screen-tu
 
 - **`signalbox: command not found` after `pipx install`**: `~/.local/bin` is not in `PATH`
   yet. Run `pipx ensurepath` and open a new terminal, or run `~/.local/bin/signalbox`. The
-  hooks `setup` writes name the command by its full path, so they work either way.
+  hooks `setup` writes name the installed command (or, when it is not in `PATH`, the Python
+  pipx installed it with) by its full path, so they work either way.
 - **`missing  Claude Code (claude)`**: install it with
   `curl -fsSL https://claude.ai/install.sh | bash`, inside the WSL terminal. It puts `claude`
   in `~/.local/bin`, where signalbox also looks.
