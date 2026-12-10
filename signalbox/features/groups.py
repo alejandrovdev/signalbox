@@ -13,6 +13,7 @@ whether it merged, did not (with the lane's status) or was not tried. Exit codes
 every one merged (with dry_run: was checked), else the code of the run that did not.
 """
 
+from ..atoms import tools
 from . import lane
 
 GROUP = "group: "
@@ -79,7 +80,7 @@ def closing(status, dry_run):
 def merge(group, runs, host, out, err, dry_run=False, allow_gate_change=False, caller=()):
     gh = host.gh()
     if gh is None:
-        err("lane: gh is required but not installed: install it with: brew install gh")
+        err("lane: gh is required but not installed: install it with: " + tools.install_command("gh"))
         return 1
     if refusals(runs, host, gh, err, allow_gate_change):
         err(GROUP + "nothing was tried.")

@@ -24,16 +24,28 @@ def failed(words, error):
     return SimpleNamespace(args=list(words), returncode=127, stdout="", stderr=str(error))
 
 
+def proc_directories(root):
+    """(pid, current directory) of each process under a /proc whose `cwd` link can be read."""
+    found = []
+    for entry in os.listdir(root):
+        if entry.isdigit():
+            try:
+                found.append((int(entry), os.readlink(os.path.join(root, entry, "cwd"))))
+            except OSError:  # gone, or another user's
+                pass
+    return found
+
+
 class Host:
     def __init__(self, environ=None):
         self.environ = dict(os.environ) if environ is None else environ
 
     def tool(self, name):
-        return tools.need(name, override=names.chosen(name, self.environ), path=self.environ.get("PATH"))
+        return tools.need(name, override=names.chosen(name, self.environ), path=self.environ.get("PATH"), home=self.environ.get("HOME"))
 
     def find(self, name):
         """Where a tool is, or None."""
-        return tools.find(name, override=names.chosen(name, self.environ), path=self.environ.get("PATH"))
+        return tools.find(name, override=names.chosen(name, self.environ), path=self.environ.get("PATH"), home=self.environ.get("HOME"))
 
     def run(self, words, cwd=None, input=None, extra=None, timeout=None):
         """A program's (returncode, stdout, stderr), as text; 127 when it cannot start."""
@@ -115,8 +127,13 @@ class Host:
             return True
         return True
 
+    proc = "/proc"  # Linux's processes, one folder a pid
+
     def directories(self):
-        """(pid, current directory) of every process `lsof` can read; None when it cannot."""
+        """(pid, current directory) of every process this user can read: from /proc on Linux,
+        else from `lsof`; None when neither can be read."""
+        if not names.macos() and os.path.isdir(self.proc):
+            return proc_directories(self.proc)
         done = self.run(["lsof", "-d", "cwd", "-Fn"])
         if done.returncode == 127 or (done.returncode != 0 and not done.stdout):
             return None

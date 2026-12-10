@@ -13,8 +13,9 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from signalbox import config
+from signalbox import config, names
 from signalbox.host import Host
 
 GIT = shutil.which("git")
@@ -77,6 +78,7 @@ class Scratch(unittest.TestCase):
     """A test with a scratch folder, a scratch home and a host that runs real git there."""
 
     def setUp(self):
+        self.on("darwin")  # what differs between systems is tested on purpose: see test_linux
         self.scratch = tempfile.TemporaryDirectory()
         self.tmp = Path(os.path.realpath(self.scratch.name))
         self.home = self.tmp / "home"
@@ -100,6 +102,12 @@ class Scratch(unittest.TestCase):
 
     def tearDown(self):
         self.scratch.cleanup()
+
+    def on(self, system):
+        """Behave as on `system` (a `sys.platform` value) until the test ends."""
+        patcher = mock.patch.object(names, "PLATFORM", system)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def out(self, line=""):
         self.printed.append(line)

@@ -43,7 +43,7 @@ from pathlib import Path
 from .. import names
 from .. import repository as repositories
 from ..atoms import git as git_atom
-from ..atoms import lock, logs, patterns, worktrees
+from ..atoms import lock, logs, patterns, tools, worktrees
 from . import sweep as sweep_feature
 
 MAX_ATTEMPTS = 3
@@ -537,7 +537,7 @@ class Run:
     def run(self):
         self.gh_path = self.host.gh()
         if self.gh_path is None:
-            self.err("lane: gh is required but not installed: install it with: brew install gh")
+            self.err("lane: gh is required but not installed: install it with: " + tools.install_command("gh"))
             return 1
         held = self.take_locks()
         try:

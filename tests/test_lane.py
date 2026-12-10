@@ -399,6 +399,14 @@ class MergeLane(lanes.Lane):
         self.assertEqual(stderr, "lane: gh is required but not installed: install it with: brew install gh\n")
         self.assertEqual(self.records(), [])
 
+    def test_names_a_missing_gh_with_the_command_of_linux(self):
+        self.on("linux")
+        self.open_pr(104, "feat/a")
+        self.environ["SIGNALBOX_GH"] = str(self.tmp / "no-gh")
+        code, _, stderr = self.lane(104)
+        self.assertEqual(code, 1)
+        self.assertEqual(stderr, "lane: gh is required but not installed: install it with: sudo apt install gh\n")
+
     def test_merges_with_the_projects_method(self):
         head = self.open_pr(104, "feat/a")
         code, _, stderr = self.lane(104, self.project(merge_method="squash"))
