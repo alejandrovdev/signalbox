@@ -4,6 +4,29 @@ Each release of signalbox, newest first. Versions follow `MAJOR.MINOR.PATCH`: fr
 a change that breaks a command, a flag, the configuration file or the lane log's fields takes
 a new major version.
 
+## [1.6.0] - 2026-12-10
+
+### Added
+
+- Linux, Ubuntu 24.04 or later and under WSL2 too, installed with pipx from a release tag
+  (`pipx install git+https://github.com/alejandrovdev/signalbox@v1.6.0`): `pyproject.toml`
+  declares the package and the `signalbox` command. The Homebrew formula is unchanged.
+- On Linux the files signalbox keeps outside your repositories follow the XDG base
+  directories: the configuration, the sessions' records and the screen turn in
+  `$XDG_CONFIG_HOME/signalbox` (`~/.config/signalbox`), the logs in
+  `$XDG_STATE_HOME/signalbox` (`~/.local/state/signalbox`), the merge worktrees in
+  `$XDG_CACHE_HOME/signalbox` (`~/.cache/signalbox`). The `SIGNALBOX_*` variables still
+  move them.
+- On Linux the prerequisites name Ubuntu's commands (`sudo apt install git`, git-core's PPA
+  for a newer git, `sudo apt install gh`, Claude Code's installer), `setup` offers no
+  install and `--install-missing` says so; a program is looked for in `~/.local/bin` and
+  Homebrew on Linux's folder after `PATH`; the sweep reads the processes' folders from
+  `/proc`, so it needs no `lsof`.
+- Continuous integration installs signalbox with pipx on Ubuntu and runs `setup` and `init`
+  with `--yes`, without a terminal.
+
+macOS behaves as before.
+
 ## [1.5.0] - 2026-12-04
 
 ### Added

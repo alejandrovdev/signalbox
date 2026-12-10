@@ -26,15 +26,19 @@ worktree, collide in ways none of them can see from where it stands:
 | Nobody can tell whether working in parallel pays. | Flow metrics: merges, stale merges, lane waits and failures, merges outside the lane. |
 | A feature document grows with every session, until a search in it returns pages. | `signalbox docs` shows each document's size, where its weight is and its open tasks; the brief names the documents over the limit you set. |
 
-It installs once with Homebrew, is set up once from a terminal interface, and links any
-number of repositories, each with only the features it needs.
+It installs once (with Homebrew on macOS, with pipx on Linux), is set up once from a
+terminal interface, and links any number of repositories, each with only the features it
+needs.
 
 ## Requirements
 
-- macOS with [Homebrew](https://brew.sh).
-- Python 3.11 or later. The Homebrew formula installs and uses Homebrew's Python 3.15.
+- macOS with [Homebrew](https://brew.sh), or Linux with [pipx](https://pipx.pypa.io):
+  Ubuntu 24.04 or later, under WSL2 too.
+- Python 3.11 or later. The Homebrew formula installs and uses Homebrew's Python 3.15; on
+  Linux pipx uses the system's (3.12 on Ubuntu 24.04).
 - git 2.38 or later (the board reads conflicts with `git merge-tree --write-tree`). git is
-  looked for in your `PATH`, then in Homebrew's folder.
+  looked for in your `PATH`, then in Homebrew's folder (on Linux, in `~/.local/bin` and
+  Homebrew on Linux's folder).
 - [GitHub CLI](https://cli.github.com) (`gh`), signed in (`gh auth login`), for the merge
   lane and for the pull-request data of the board and the metrics. The repository's
   `origin` must be on GitHub for the merge lane.
@@ -43,18 +47,37 @@ number of repositories, each with only the features it needs.
 
 ## Install
 
+On macOS, with Homebrew:
+
 ```sh
 brew install alejandrovdev/signalbox/signalbox
 signalbox --version
 ```
 
-The tap is `alejandrovdev/signalbox`. Installing adds the `signalbox` command and nothing
-else: no hook is installed and no repository is touched until you run `signalbox setup` and
-`signalbox init`.
+The tap is `alejandrovdev/signalbox`.
+
+On Linux (Ubuntu 24.04 or later, under WSL2 too), with pipx, from a release tag:
+
+```sh
+sudo apt install pipx git gh
+pipx ensurepath   # adds ~/.local/bin to PATH: open a new terminal after it
+pipx install git+https://github.com/alejandrovdev/signalbox@v1.6.0
+signalbox --version
+```
+
+pipx installs it in a virtual environment of its own with the system's Python, and puts the
+command in `~/.local/bin`; it needs no Homebrew and nothing outside your home. Claude Code
+installs with `curl -fsSL https://claude.ai/install.sh | bash`. To upgrade, run the same
+`pipx install` with `--force` and the newer tag. On Ubuntu 22.04, git (2.34) and Python
+(3.10) are too old: see [Troubleshooting](docs/troubleshooting.md#on-linux-and-wsl2).
+
+Either way, installing adds the `signalbox` command and nothing else: no hook is installed
+and no repository is touched until you run `signalbox setup` and `signalbox init`. Both run
+from a script too: `--yes` answers every screen (see [Commands](docs/commands.md)).
 
 ## Quick start
 
-1. Set up this Mac once. It checks the prerequisites, chooses the features new projects
+1. Set up this machine once. It checks the prerequisites, chooses the features new projects
    start from, and installs the Claude Code hooks in `~/.claude/settings.json`:
 
    ```sh
@@ -176,8 +199,9 @@ Remove the Claude Code hooks first: they run the installed command.
 
 ```sh
 signalbox uninstall
-brew uninstall signalbox
-brew untap alejandrovdev/signalbox
+brew uninstall signalbox            # macOS
+brew untap alejandrovdev/signalbox  # macOS
+pipx uninstall signalbox            # Linux
 ```
 
 `signalbox uninstall` keeps the configuration and the logs, and says where they are;
