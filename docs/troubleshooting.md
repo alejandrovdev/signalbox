@@ -60,7 +60,7 @@ repository holds the lock; this one starts when it ends. `signalbox status` show
 ends, so a busy lock always means a live process. To see which:
 
 ```sh
-lsof "$(git rev-parse --git-common-dir)/signalbox-lane.lock"
+lsof "$(git rev-parse --git-common-dir)/signalbox-lane.lock"   # on Linux: sudo apt install lsof
 ```
 
 A gate that a killed lane left running is stopped by the next run, which says
@@ -131,3 +131,26 @@ The Playwright MCP server saves the snapshots and screenshots it names itself in
 `.playwright-mcp` folder in the session's folder. Untracked, it makes the sweep keep the
 worktree (`uncommitted changes`). Remove the folder, and start the server with `--output-dir`
 pointing outside your repositories (see [screen turns](how-it-works.md#screen-turns)).
+
+## On Linux and WSL2
+
+- **`signalbox: command not found` after `pipx install`**: `~/.local/bin` is not in `PATH`
+  yet. Run `pipx ensurepath` and open a new terminal, or run `~/.local/bin/signalbox`. The
+  hooks `setup` writes name the installed command (or, when it is not in `PATH`, the Python
+  pipx installed it with) by its full path, so they work either way.
+- **`missing  Claude Code (claude)`**: install it with
+  `curl -fsSL https://claude.ai/install.sh | bash`, inside the WSL terminal. It puts `claude`
+  in `~/.local/bin`, where signalbox also looks.
+- **Ubuntu 22.04**: its git (2.34) is older than 2.38, its Python (3.10) older than 3.11, and
+  its `gh` is 2.4: install gh from GitHub's own package repository
+  ([cli.github.com](https://cli.github.com)). Add git-core's PPA (`sudo add-apt-repository ppa:git-core/ppa && sudo apt install git`)
+  and install with a newer Python: `sudo apt install python3.11`, then
+  `pipx install --python python3.11 git+https://github.com/alejandrovdev/signalbox@v1.6.0`.
+- **Repositories under `/mnt/c`**: keep them in the Linux file system (`~/...`). Under
+  `/mnt/c` git is slow and signalbox's file locks are not checked there.
+- **`setup --install-missing` exits with 1**: on Linux setup installs no program; it saved
+  what you chose, and `signalbox doctor` names the command for each missing one.
+- **The files are not in `~/Library`**: on Linux they are in `~/.config/signalbox`,
+  `~/.local/state/signalbox` and `~/.cache/signalbox` (see
+  [Configuring signalbox](configuration.md#environment-variables)).
+

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from signalbox import config
+from signalbox import config, names
 
 ONE = """
 [projects.shop]
@@ -293,7 +293,7 @@ class Write(unittest.TestCase):
             self.assertEqual(sorted(entry.name for entry in path.parent.iterdir()), [".signalbox", "config.toml"])
 
     def test_the_default_path_and_the_variable_that_moves_it(self):
-        with mock.patch.dict(os.environ, {"SIGNALBOX_CONFIG": ""}):
+        with mock.patch.object(names, "PLATFORM", "darwin"), mock.patch.dict(os.environ, {"SIGNALBOX_CONFIG": ""}):
             self.assertEqual(
                 config.default_path(), Path.home() / "Library" / "Application Support" / "signalbox" / "config.toml"
             )

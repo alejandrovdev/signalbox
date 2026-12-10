@@ -1,7 +1,7 @@
 """The command line: `signalbox <command>`.
 
-    setup                      once: check the prerequisites (and, with Homebrew, offer to
-                               install what is missing), choose the defaults, install the hooks
+    setup                      once: check the prerequisites (and, on macOS with Homebrew, offer
+                               to install what is missing), choose the defaults, install the hooks
     init [folder]              link a repository's folder, choosing its features
     deinit [folder]            unlink it (--shared-hooks: also remove the repository's hooks)
     status                     the board: every worktree of this repository (--group: of
@@ -440,7 +440,7 @@ def parser():
     setting_up.add_argument(
         "--install-missing",
         action="store_true",
-        help="install what is missing (git, gh, Claude Code) with Homebrew once the summary is confirmed (--yes alone installs nothing)",
+        help="on macOS, install what is missing (git, gh, Claude Code) with Homebrew once the summary is confirmed (--yes alone installs nothing)",
     )
     linking_folder = command("init", lambda context: linking.init(context.chosen, context), "Link a repository's folder, choosing its features and gate.")
     linking_folder.add_argument("folder", nargs="?", help="a folder of the repository (default: this one)")
@@ -464,6 +464,11 @@ def parser():
     removing = command("uninstall", lambda context: linking.uninstall(context.chosen, context), "Remove the Claude Code hooks.")
     removing.add_argument("--purge", action="store_true", help="also remove the configuration, the logs and the merge worktrees")
     return top
+
+
+def console():
+    """What the installed `signalbox` command runs: the command line with its arguments."""
+    return main(sys.argv[1:])
 
 
 def main(arguments, host=None, out=None, err=None, stdin=None, folder=None, asker=None):

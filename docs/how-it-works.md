@@ -181,13 +181,14 @@ worktree just cut from the base is reachable too, and stays.
 | `used since its branch was merged` | its HEAD moved after the base received the branch: it was cut from a commit the base already held, or somebody checked out or committed in it since |
 | `cannot tell when it was last used (no reflog)` | no reflog says when its HEAD last moved |
 | `a process runs in it (pid <n>)` | a process has its current directory inside it |
-| `cannot tell whether a process runs in it (lsof failed)` | `lsof` could not be read |
+| `cannot tell whether a process runs in it (lsof failed)` | `lsof` could not be read (on Linux the sweep reads `/proc` instead, and needs no `lsof`) |
 | `git worktree remove failed: <git's message>` | git refused (the sweep never uses `--force`) |
 
 **Sessions.** Between two commands no process of a Claude Code session stands in its
-worktree, so `lsof` alone cannot tell that a session still works there (for example one that
+worktree, so the processes' folders alone cannot tell that a session still works there (for example one that
 merged its own branch and goes on). The hooks record where each session stands: one small
-file per session in `~/Library/Application Support/signalbox/sessions/`, with its current
+file per session in `~/Library/Application Support/signalbox/sessions/` (on Linux
+`~/.config/signalbox/sessions/`), with its current
 directory and its `claude` process (found once per session, by its start date). While that
 process runs, the worktree it last stood in stays; an idle session keeps it until it ends. A
 sweep (not a dry run) removes the records of sessions that ended.

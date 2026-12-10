@@ -11,7 +11,9 @@ flags and exit codes, how to uninstall, and what stays stable from one release t
    hooks, each marked `ok`, `missing`, `problem` or `unknown` with what to do about it. When
    git (missing, or older than 2.38), gh or Claude Code is missing and Homebrew is there, a
    warning closes the screen; without Homebrew nothing is offered, and the screen points to
-   [brew.sh](https://brew.sh).
+   [brew.sh](https://brew.sh). On Linux nothing is offered either: each missing program's
+   line names the command that installs it on Ubuntu (`sudo apt install git`, git-core's
+   PPA for a git older than 2.38, `sudo apt install gh`, Claude Code's installer).
 2. **Install what is missing** (only then): `Install with Homebrew` (`brew install git`,
    `brew install gh`, `brew install --cask claude-code`) or `Skip`, which it starts on.
    Nothing runs yet.
@@ -25,7 +27,8 @@ flags and exit codes, how to uninstall, and what stays stable from one release t
 After the summary's `y`, the installs run first, with their output on screen; a failed
 install is reported, the rest still runs, and `setup` exits with 1. Signing in stays yours:
 `gh auth login` for gh, and `claude` once after Claude Code is installed. `--yes` alone
-installs nothing; `--install-missing` installs. Then `setup` saves and installs the hooks in `~/.claude/settings.json` (unless `--no-hooks`),
+installs nothing; `--install-missing` installs (on Linux it installs nothing, names what is
+missing, and `setup` exits with 1 after saving). Then `setup` saves and installs the hooks in `~/.claude/settings.json` (unless `--no-hooks`),
 keeping every other setting and hook of that file, and says `Next: in a repository's
 folder, run: signalbox init`.
 
@@ -139,7 +142,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 
 | Command | Flags | What it does |
 | --- | --- | --- |
-| `setup` | `--preset <name>` or `--feature <feature>` (repeated), `--no-hooks`, `--install-missing`, `--yes` | Set up once: check the prerequisites (and install what is missing with Homebrew, when chosen), choose the defaults, install the Claude Code hooks. |
+| `setup` | `--preset <name>` or `--feature <feature>` (repeated), `--no-hooks`, `--install-missing`, `--yes` | Set up once: check the prerequisites (and, on macOS, install what is missing with Homebrew, when chosen), choose the defaults, install the Claude Code hooks. |
 | `init [folder]` | `--name <name>`, `--gate <command>`, `--base <branch>`, `--shared-hooks`, `--preset <name>` or `--feature <feature>` (repeated), `--yes` | Link a repository's folder, or replace the settings of one linked already. |
 | `deinit [folder]` | | Unlink a repository's folder. |
 | `status` | `--json`, `--no-github`, `--group` | Show the board. `--no-github` leaves out the open pull requests (no `gh`); `--group` shows the board of every project of this project's group, in order. |
@@ -149,7 +152,7 @@ signalbox: ~/notes is in no linked project. Link its repository with: signalbox 
 | `merge <pr> [<project>#<pr> ...]` | `--dry-run`, `--allow-gate-change` | Merge a pull request through the lane; with `<project>#<pr>`, several pull requests of one group, in the group's order. `--dry-run` merges and runs the gate in the merge worktree, then stops; `--allow-gate-change` runs a pull request that changes the gate's own files. |
 | `metrics` | `--since <YYYY-MM-DD>`, `--until <YYYY-MM-DD>`, `--json`, `--no-github` | Print flow metrics. `--since`: the first local day (default: 14 days ago); `--until`: the local day the window ends at, excluded (default: now). |
 | `docs` | `--tasks`, `--json` | Show the feature documents of the worktree it runs in, largest first: each one's size, its largest section, its open and done tasks and its lines over 2 KB. `--tasks` lists the open tasks instead, by document, each with its line and cut to 140 characters. See [feature documents](how-it-works.md#feature-documents). |
-| `doctor` | | Check what signalbox and each project need on this Mac. |
+| `doctor` | | Check what signalbox and each project need on this machine. |
 | `hook <event>` | `--shared` | What Claude Code's hooks run: `session-start`, `user-prompt-submit`, `pre-tool-use`, `pre-screen-use`, `stop` or `session-end`, with the hook's JSON on standard input. Any other event does nothing and exits with 0: hooks a later release writes do not break this one. |
 | `uninstall` | `--purge` | Remove the Claude Code hooks; with `--purge`, also the configuration, the logs, the merge worktrees, the sessions' records and the screen turn. |
 
@@ -195,6 +198,12 @@ facts as the Markdown output.
    ```sh
    brew uninstall signalbox
    brew untap alejandrovdev/signalbox
+   ```
+
+   On Linux, remove what pipx installed:
+
+   ```sh
+   pipx uninstall signalbox
    ```
 
 Left in place: the lane's lock and state and each worktree's `signalbox-changes.json` in

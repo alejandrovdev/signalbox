@@ -14,8 +14,9 @@ screen still to answer when the input ends is a usage error that names its flag 
 
 When Homebrew is there and git, gh or Claude Code is missing (or git is too old), `setup`
 warns, asks whether to install them (`--install-missing` answers yes, `--yes` alone no), and
-runs the installs, in front of the person, after the last confirmation and before saving. A
-gh that is not signed in is the person's to sign in: setup says how, and never does it.
+runs the installs, in front of the person, after the last confirmation and before saving. On
+Linux it installs nothing: the prerequisites name each command. A gh that is not signed in is
+the person's to sign in: setup says how, and never does it.
 """
 
 import json
@@ -33,6 +34,11 @@ GH_SIGN_IN = "Sign in to GitHub by running `gh auth login`."
 CLAUDE_SIGN_IN = "Sign in to Claude Code by running `claude` once."
 NO_HOMEBREW = "Homebrew was not found, so nothing was installed (missing: %s): get Homebrew from https://brew.sh, or install them yourself."
 NOTHING_MISSING = "Nothing to install: every prerequisite Homebrew installs is there."
+NO_INSTALLS_HERE = (
+    "Nothing was installed (missing: %s): setup installs programs only on macOS, with Homebrew; "
+    "install them with the commands `" + names.command("doctor") + "` names."
+)
+NOTHING_MISSING_HERE = "Nothing to install: git, gh and Claude Code are there."
 
 
 class Usage(Exception):
@@ -128,7 +134,14 @@ def setup(chosen, context):
         out(NOTHING)
         return 1
     every = installed(brew, installs, host, out) if got.get(answers.INSTALL) == "yes" else True
-    if chosen.install_missing and not installs:  # the flag asked for what cannot be done, or for nothing
+    if chosen.install_missing and not names.macos():  # Linux: the person installs them
+        missing = doctor.missing_programs(named)
+        if missing:
+            out(NO_INSTALLS_HERE % ", ".join(doctor.TITLES[name] for name in missing))
+            every = False
+        else:
+            out(NOTHING_MISSING_HERE)
+    elif chosen.install_missing and not installs:  # the flag asked for what cannot be done, or for nothing
         missing = doctor.installable(named)
         if missing:
             out(NO_HOMEBREW % ", ".join(doctor.TITLES[name] for name, _ in missing))

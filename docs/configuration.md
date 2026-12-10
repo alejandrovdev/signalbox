@@ -8,7 +8,8 @@ variables, and every file signalbox writes.
 One file, written by `setup` and `init` and editable by hand:
 
 ```text
-~/Library/Application Support/signalbox/config.toml
+~/Library/Application Support/signalbox/config.toml    # macOS
+~/.config/signalbox/config.toml                        # Linux
 ```
 
 Every command takes `--config <file>` (before or after its name) to use another one, and the
@@ -136,7 +137,20 @@ programs it runs:
 | `SIGNALBOX_CLAUDE_SETTINGS` | `~/.claude/settings.json`, where the hooks go |
 | `SIGNALBOX_CLAUDE_PROJECTS` | `~/.claude/projects`, where the sweep reads Claude Code's agent records |
 | `SIGNALBOX_SESSIONS_DIR` | `~/Library/Application Support/signalbox/sessions`, where the hooks record each session |
-| `SIGNALBOX_GIT`, `SIGNALBOX_GH`, `SIGNALBOX_CLAUDE`, `SIGNALBOX_BREW` | the program found in `PATH` or Homebrew's folders (a path to no program counts as missing) |
+| `SIGNALBOX_GIT`, `SIGNALBOX_GH`, `SIGNALBOX_CLAUDE`, `SIGNALBOX_BREW` | the program found in `PATH` or Homebrew's folders; on Linux, in `PATH`, `~/.local/bin` or Homebrew on Linux's folder (a path to no program counts as missing) |
+
+The defaults are macOS's. On Linux, each folder of `~/Library` is the XDG base directory
+that stands for it, from its variable when that names an absolute folder:
+
+| macOS | Linux |
+| --- | --- |
+| `~/Library/Application Support/signalbox` | `$XDG_CONFIG_HOME/signalbox`, by default `~/.config/signalbox` |
+| `~/Library/Logs/signalbox` | `$XDG_STATE_HOME/signalbox`, by default `~/.local/state/signalbox` |
+| `~/Library/Caches/signalbox` | `$XDG_CACHE_HOME/signalbox`, by default `~/.cache/signalbox` |
+
+So on Linux the configuration is `~/.config/signalbox/config.toml`, the sessions' records
+are in `~/.config/signalbox/sessions` and the lane log is
+`~/.local/state/signalbox/<project>/lane.jsonl`. This holds for the table below too.
 
 A rehearsal that must never touch your own configuration, logs, caches or Claude Code
 settings points the first six at a scratch folder: see

@@ -1,7 +1,7 @@
 # Contributing to signalbox
 
 Thank you for helping. signalbox is small on purpose: the Python standard library only, a
-macOS tool installed with Homebrew, and behavior a person can predict from its documentation.
+macOS and Linux tool installed with Homebrew or pipx, and behavior a person can predict from its documentation.
 
 ## Before you write code
 
@@ -75,8 +75,8 @@ flowchart BT
   proving its old behavior still holds.
 - **Docs travel with the code.** A new command, option, message or configuration key
   updates the help text, the README or `docs/`, and [CHANGELOG.md](CHANGELOG.md).
-- **No dependencies.** Only the standard library, so Homebrew installs signalbox with its
-  Python and nothing else.
+- **No dependencies.** Only the standard library, so Homebrew and pipx install signalbox
+  with a Python and nothing else.
 
 ## Commits and pull requests
 
@@ -84,4 +84,4 @@ flowchart BT
   `fix(merge-lane): ...`, `docs: ...`, written in English, in the imperative, saying what
   changes for the person using signalbox.
 - One pull request per unit of behavior, with its tests and docs.
-- Continuous integration runs the tests on Linux with Python 3.11 and 3.15; both must pass. A macOS job with Python 3.15 reports without blocking. When the repository variable `RUNNERS` is `off` (the GitHub Actions allowance is nearly used up) the jobs are skipped, and the tests run locally decide the merge.
+- Continuous integration runs the tests on Linux with Python 3.11 and 3.15; both must pass. A job on Ubuntu 24.04 installs signalbox with pipx and runs `setup` and `init` with `--yes`. A macOS job with Python 3.15 reports without blocking. A test behaves as macOS unless it says otherwise (`self.on("linux")`, see `tests/test_linux.py`). When the repository variable `RUNNERS` is `off` (the GitHub Actions allowance is nearly used up) the jobs are skipped, and the tests run locally decide the merge.

@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   unittest:
-    # Linux: hosted runners are plentiful and start at once. The tests replace every macOS
-    # tool with a stand-in, so they pass the same way on both systems.
+    # Linux: hosted runners are plentiful and start at once. Each test says which system it
+    # behaves as (macOS, or Linux in tests/test_linux.py), so they pass the same way on both.
     name: unittest (Python ${{ matrix.python }})
     if: vars.RUNNERS != 'off'
     runs-on: ubuntu-latest
@@ -31,6 +31,32 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Run the tests
         run: python -m unittest discover -s tests -t .
+
+  pipx:
+    # The install Linux documents (pipx, from this checkout), then setup and init the way a
+    # script runs them: no terminal, every screen answered with --yes.
+    name: install with pipx on Ubuntu
+    if: vars.RUNNERS != 'off'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with pipx
+        run: pipx install .
+      - name: Set up and link a repository without a terminal
+        run: |
+          signalbox --version
+          signalbox setup --yes < /dev/null
+          test -f ~/.config/signalbox/config.toml
+          # The hooks name the installed command by its full path (pipx's bin folder).
+          grep -q "$(command -v signalbox) hook session-start" ~/.claude/settings.json
+          work=$(mktemp -d)
+          git init -q -b main "$work/shop"
+          git -C "$work/shop" -c user.name=ci -c user.email=ci@example.com commit -q --allow-empty -m first
+          git init -q --bare "$work/origin.git"
+          git -C "$work/shop" remote add origin "$work/origin.git"
+          git -C "$work/shop" push -q origin main
+          cd "$work/shop" && signalbox init --yes --name shop --gate true < /dev/null
+          signalbox status --no-github < /dev/null
 
   macos:
     # The same tests on macOS, the system signalbox is made for. Not a required check: it
